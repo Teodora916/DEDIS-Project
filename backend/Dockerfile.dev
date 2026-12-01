@@ -1,0 +1,5 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0
+WORKDIR /src
+EXPOSE 5000
+# dotnet watch rebuilds the API on every file change (source is mounted as a volume)
+CMD ["dotnet", "watch", "run", "--project", "LumiSave.API/LumiSave.API.csproj", "--urls", "http://0.0.0.0:5000", "--non-interactive"]
