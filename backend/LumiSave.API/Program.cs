@@ -1,25 +1,130 @@
+using System.Text;
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using LumiSave.API.Middleware;
+using LumiSave.Application;
+using LumiSave.Application.Services;
+using LumiSave.Domain.Entities;
+using LumiSave.Domain.Interfaces;
 using LumiSave.Infrastructure.Data;
+using LumiSave.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Database
+// ─── 1. Database (PostgreSQL through EF Core) ───
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("Default"),
         npgsql => npgsql.MigrationsAssembly("LumiSave.Infrastructure")));
 
-// CORS for the separately hosted React client
+// ─── 2. ASP.NET Core Identity ───
+// The default PasswordHasher (format v3) stores every password as
+// PBKDF2-HMAC-SHA512, 100,000 iterations, with a random 128-bit salt per user.
+// Salt, iteration count and hash are packed together in AspNetUsers.PasswordHash.
+builder.Services.AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+        options.Password.RequiredLength = 8;
+        options.User.RequireUniqueEmail = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddRoles<IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
+// ─── 3. JWT bearer authentication (stateless) ───
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+    throw new InvalidOperationException(
+        "Jwt:Key must be set to at least 32 characters (environment variable Jwt__Key or dotnet user-secrets).");
+
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", p => p.RequireRole("ADMIN"));
+    options.AddPolicy("CustomerOrAdmin", p => p.RequireRole("CUSTOMER", "ADMIN"));
+});
+
+// ─── 4. Validation ───
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssembly(typeof(ApplicationAssemblyMarker).Assembly);
+
+// ─── 5. Application services (dependency injection) ───
+builder.Services.AddScoped(typeof(IRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+// ─── 6. CORS for the separately hosted React client ───
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? ["http://localhost:5173"];
 builder.Services.AddCors(o => o.AddPolicy("ReactApp", p => p
-    .WithOrigins(allowedOrigins).AllowAnyMethod().AllowAnyHeader()));
+    .WithOrigins(allowedOrigins).AllowAnyMethod().AllowAnyHeader().AllowCredentials()));
 
+// ─── 7. Controllers and OpenAPI ───
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "LumiSave API",
+        Version = "v1",
+        Description = "Energy-savings calculator and lighting e-shop"
+    });
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Paste the access token returned by /api/auth/login"
+    });
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            []
+        }
+    });
+});
 
 var app = builder.Build();
+
+await InitialiseDatabaseAsync(app);
+
+app.UseExceptionMiddleware();
 
 if (app.Environment.IsDevelopment())
 {
@@ -28,10 +133,41 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("ReactApp");
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
-// Liveness probe: also checks that the database is reachable
 app.MapGet("/api/health", async (AppDbContext db) =>
     Results.Ok(new { status = "ok", database = await db.Database.CanConnectAsync() }));
 
 app.Run();
+
+// Applies EF Core migrations when the project has them; otherwise creates the
+// schema straight from the model (first run before `dotnet ef migrations add`).
+// Then seeds roles, the admin account, categories, products and settings.
+static async Task InitialiseDatabaseAsync(WebApplication app)
+{
+    using var scope = app.Services.CreateScope();
+    var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
+
+    try
+    {
+        var context = services.GetRequiredService<AppDbContext>();
+        if (context.Database.GetMigrations().Any())
+            await context.Database.MigrateAsync();
+        else
+            await context.Database.EnsureCreatedAsync();
+
+        await DataSeeder.SeedAsync(
+            context,
+            services.GetRequiredService<UserManager<ApplicationUser>>(),
+            services.GetRequiredService<RoleManager<IdentityRole<Guid>>>());
+
+        logger.LogInformation("Database ready.");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Database initialisation failed.");
+    }
+}

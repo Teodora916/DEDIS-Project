@@ -1,0 +1,45 @@
+% Sequence diagram: registration and login (FR-05).
+% Usage in the report preamble: \usepackage{pgf-umlsd}
+% then \input{figures/sequence-register-login.tex} inside a figure environment.
+\begin{sequencediagram}
+  \tikzstyle{inststyle}+=[rounded corners=2pt, fill=gray!8]
+  \newthread{ui}{:React client}
+  \newinst[1.4]{ac}{:AuthController}
+  \newinst[1.4]{as}{:AuthService}
+  \newinst[1.4]{um}{:UserManager}
+  \newinst[1.4]{db}{:PostgreSQL}
+
+  \begin{sdblock}{Register}{POST /api/auth/register}
+    \begin{call}{ui}{register(dto)}{ac}{200 + tokens}
+      \begin{call}{ac}{RegisterAsync(dto)}{as}{AuthResponseDto}
+        \begin{call}{as}{FindByEmailAsync}{um}{null}
+          \begin{call}{um}{SELECT}{db}{}
+          \end{call}
+        \end{call}
+        \begin{call}{as}{CreateAsync}{um}{ok}
+          \begin{callself}{um}{salt + PBKDF2}{hash}
+          \end{callself}
+          \begin{call}{um}{INSERT user}{db}{}
+          \end{call}
+        \end{call}
+        \begin{callself}{as}{create JWT}{tokens}
+        \end{callself}
+      \end{call}
+    \end{call}
+  \end{sdblock}
+
+  \begin{sdblock}{Login}{POST /api/auth/login}
+    \begin{call}{ui}{login(dto)}{ac}{200 / 401}
+      \begin{call}{ac}{LoginAsync(dto)}{as}{AuthResponseDto}
+        \begin{call}{as}{CheckPassword}{um}{result}
+          \begin{call}{um}{SELECT user}{db}{hash}
+          \end{call}
+          \begin{callself}{um}{re-hash, compare}{}
+          \end{callself}
+        \end{call}
+        \begin{callself}{as}{create JWT}{tokens}
+        \end{callself}
+      \end{call}
+    \end{call}
+  \end{sdblock}
+\end{sequencediagram}
