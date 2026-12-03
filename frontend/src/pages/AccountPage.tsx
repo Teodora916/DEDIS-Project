@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { accountApi, type MeDto } from '@/api/account';
 import { useAuthStore } from '@/stores/authStore';
 
 /** Protected page: calls GET /api/auth/me with the JWT to prove the token is accepted by the API. */
 export function AccountPage() {
+  const { t } = useTranslation('account');
   const user = useAuthStore((s) => s.user);
   const [me, setMe] = useState<MeDto | null>(null);
 
@@ -18,19 +20,19 @@ export function AccountPage() {
         <div className="flex items-center gap-3">
           <ShieldCheck className="w-8 h-8 text-primary" />
           <h1 className="text-2xl font-bold text-text-primary">
-            {user ? `${user.firstName} ${user.lastName}` : 'My account'}
+            {user ? `${user.firstName} ${user.lastName}` : t('title')}
           </h1>
         </div>
         <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
-          <dt className="text-text-muted">Email</dt>
+          <dt className="text-text-muted">{t('email')}</dt>
           <dd className="text-text-primary">{me?.email ?? user?.email}</dd>
-          <dt className="text-text-muted">Role</dt>
+          <dt className="text-text-muted">{t('role')}</dt>
           <dd className="text-text-primary">{me?.role ?? user?.role}</dd>
-          <dt className="text-text-muted">User ID</dt>
+          <dt className="text-text-muted">{t('userId')}</dt>
           <dd className="font-mono text-text-secondary break-all">{me?.userId ?? user?.id}</dd>
-          <dt className="text-text-muted">Token check</dt>
+          <dt className="text-text-muted">{t('tokenCheck')}</dt>
           <dd className={me ? 'text-primary' : 'text-text-muted'}>
-            {me ? 'Access token accepted by the API' : 'Checking...'}
+            {me ? t('tokenAccepted') : t('checking')}
           </dd>
         </dl>
       </div>

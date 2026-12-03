@@ -1,9 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useUiStore } from '@/stores/uiStore';
 import { Sun, Moon } from 'lucide-react';
 import { Button } from './button';
 
 export const ThemeToggle: React.FC = () => {
+  const { t } = useTranslation();
   const { theme, toggleTheme } = useUiStore();
 
   return (
@@ -11,7 +13,7 @@ export const ThemeToggle: React.FC = () => {
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
-      aria-label="Toggle theme"
+      aria-label={t('a11y.toggleTheme')}
       className="relative overflow-hidden"
     >
       <div 

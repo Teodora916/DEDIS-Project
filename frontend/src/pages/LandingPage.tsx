@@ -8,7 +8,13 @@ import { CountUpNumber } from '@/components/ui/CountUpNumber';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const LandingPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t } = useTranslation('home');
+
+  const steps = (['enter', 'analyse', 'recommend', 'save'] as const).map((key, idx) => ({
+    id: idx + 1,
+    title: t(`howItWorks.steps.${key}.title`),
+    desc: t(`howItWorks.steps.${key}.description`),
+  }));
 
   return (
     <div className="flex flex-col w-full overflow-hidden">
@@ -39,8 +45,8 @@ export const LandingPage: React.FC = () => {
               transition={{ delay: 0.1 }}
               className="text-5xl md:text-7xl font-display font-bold text-text-primary leading-[1.1] mb-6"
             >
-              {t('hero.title_part1')} <span className="text-primary bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">80%</span><br />
-              {t('hero.title_part2')}
+              {t('hero.titleBefore')} <span className="text-primary bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">80%</span><br />
+              {t('hero.titleAfter')}
             </motion.h1>
 
             <motion.p 
@@ -60,12 +66,12 @@ export const LandingPage: React.FC = () => {
             >
               <Link to="/calculator/led" className="w-full sm:w-auto">
                 <Button size="xl" variant="primary" className="w-full" rightIcon={<ArrowRight className="w-5 h-5" />}>
-                  {t('hero.cta_calc')}
+                  {t('hero.ctaCalc')}
                 </Button>
               </Link>
               <Link to="/shop" className="w-full sm:w-auto">
                 <Button size="xl" variant="secondary" className="w-full">
-                  {t('hero.cta_shop')}
+                  {t('hero.ctaShop')}
                 </Button>
               </Link>
             </motion.div>
@@ -80,7 +86,7 @@ export const LandingPage: React.FC = () => {
           >
             <div className="bg-surface-card/80 backdrop-blur-xl border border-surface-border rounded-2xl p-6 shadow-xl relative z-10 animate-slide-up">
               <h3 className="font-display font-semibold mb-6 flex justify-between items-center text-text-primary">
-                <span>Dnevna ušteda u realnom vremenu</span>
+                <span>{t('liveCard.title')}</span>
                 <span className="flex h-3 w-3 relative">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-3 w-3 bg-accent"></span>
@@ -89,13 +95,13 @@ export const LandingPage: React.FC = () => {
               
               <div className="grid grid-cols-2 gap-4 mb-6">
                 <div className="bg-surface-subtle p-4 rounded-xl border border-surface-border">
-                  <div className="text-sm text-text-muted mb-1">Ukupno korisnika</div>
+                  <div className="text-sm text-text-muted mb-1">{t('liveCard.totalUsers')}</div>
                   <div className="text-2xl font-bold font-mono text-primary">
                     <CountUpNumber value={12400} />
                   </div>
                 </div>
                 <div className="bg-surface-subtle p-4 rounded-xl border border-surface-border">
-                  <div className="text-sm text-text-muted mb-1">Uštedeno kWh</div>
+                  <div className="text-sm text-text-muted mb-1">{t('liveCard.kwhSaved')}</div>
                   <div className="text-2xl font-bold font-mono text-accent">
                     <CountUpNumber value={2400000} format="kwh" />
                   </div>
@@ -111,7 +117,7 @@ export const LandingPage: React.FC = () => {
                 />
               </div>
               <div className="mt-2 text-right text-sm font-medium text-text-secondary">
-                Prosečna ušteda iznosi <CountUpNumber value={80} format="percent" />
+                {t('liveCard.avgSavings')} <CountUpNumber value={80} format="percent" />
               </div>
             </div>
 
@@ -130,8 +136,8 @@ export const LandingPage: React.FC = () => {
       <section className="py-24 bg-surface-bg relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-display font-bold text-text-primary mb-4">Sve što vam je potrebno na jednom mestu</h2>
-            <p className="text-xl text-text-muted max-w-2xl mx-auto">Prelazak na efikasniju potrošnju energije nikada nije bio lakši. Pratite, analizirajte i unapredite svoj dom.</p>
+            <h2 className="text-3xl md:text-5xl font-display font-bold text-text-primary mb-4">{t('features.title')}</h2>
+            <p className="text-xl text-text-muted max-w-2xl mx-auto">{t('features.subtitle')}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -141,8 +147,8 @@ export const LandingPage: React.FC = () => {
                   <div className="w-14 h-14 bg-surface-subtle rounded-2xl flex items-center justify-center mb-4">
                     <Lightbulb className="w-8 h-8 text-accent" />
                   </div>
-                  <CardTitle>Precizan Kalkulator</CardTitle>
-                  <CardDescription className="text-base mt-2">Unesite trenutne uređaje i odmah saznajte koliko novca rasipate, i koji je period povrata investicije.</CardDescription>
+                  <CardTitle>{t('features.calculator.title')}</CardTitle>
+                  <CardDescription className="text-base mt-2">{t('features.calculator.description')}</CardDescription>
                 </CardHeader>
               </Card>
             </motion.div>
@@ -153,8 +159,8 @@ export const LandingPage: React.FC = () => {
                   <div className="w-14 h-14 bg-surface-subtle rounded-2xl flex items-center justify-center mb-4">
                     <LineChart className="w-8 h-8 text-primary" />
                   </div>
-                  <CardTitle>Smart Home Analiza</CardTitle>
-                  <CardDescription className="text-base mt-2">Istražite uticaj "vampire power" uređaja, pametnih termostata i solarnih panela na vaš energetski skor.</CardDescription>
+                  <CardTitle>{t('features.smartHome.title')}</CardTitle>
+                  <CardDescription className="text-base mt-2">{t('features.smartHome.description')}</CardDescription>
                 </CardHeader>
               </Card>
             </motion.div>
@@ -165,8 +171,8 @@ export const LandingPage: React.FC = () => {
                   <div className="w-14 h-14 bg-surface-subtle rounded-2xl flex items-center justify-center mb-4">
                     <Zap className="w-8 h-8 text-accent-warm" />
                   </div>
-                  <CardTitle>Integrisana Prodavnica</CardTitle>
-                  <CardDescription className="text-base mt-2">Kupite preporučene uređaje koji su vam matematički optimizovani po isplativosti na jednoj platformi.</CardDescription>
+                  <CardTitle>{t('features.shop.title')}</CardTitle>
+                  <CardDescription className="text-base mt-2">{t('features.shop.description')}</CardDescription>
                 </CardHeader>
               </Card>
             </motion.div>
@@ -178,8 +184,8 @@ export const LandingPage: React.FC = () => {
       <section className="py-24 bg-surface-subtle border-y border-surface-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-display font-bold text-text-primary mb-4">Kako funkcioniše?</h2>
-            <p className="text-xl text-text-muted">Proces optimizacije do ostvarivanja uštede u 4 laka koraka.</p>
+            <h2 className="text-3xl md:text-5xl font-display font-bold text-text-primary mb-4">{t('howItWorks.title')}</h2>
+            <p className="text-xl text-text-muted">{t('howItWorks.subtitle')}</p>
           </div>
 
           <div className="flex flex-col md:flex-row justify-between items-start relative pb-10">
@@ -194,12 +200,7 @@ export const LandingPage: React.FC = () => {
               />
             </div>
 
-            {[
-              { id: 1, title: 'Unesi podatke', desc: 'Dodajte prostore i aparate.' },
-              { id: 2, title: 'Dobij analizu', desc: 'Naš algoritam računa profit.' },
-              { id: 3, title: 'Vidi preporuke', desc: 'Najbolje izabran hardver.' },
-              { id: 4, title: 'Uštedi na računu', desc: 'Trajno smanjenje troškova.' }
-            ].map((step, idx) => (
+            {steps.map((step, idx) => (
               <motion.div 
                 key={step.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -232,25 +233,25 @@ export const LandingPage: React.FC = () => {
               <div className="text-4xl md:text-5xl font-mono font-bold text-primary mb-2">
                 <CountUpNumber value={8.5} decimals={1} />M+
               </div>
-              <div className="text-text-muted font-medium">Ušteđenih kWh struje</div>
+              <div className="text-text-muted font-medium">{t('stats.kwh')}</div>
             </div>
             <div className="text-center px-4">
               <div className="text-4xl md:text-5xl font-mono font-bold text-accent mb-2">
                 <CountUpNumber value={120} />M+
               </div>
-              <div className="text-text-muted font-medium">Sačuvanih Dinara</div>
+              <div className="text-text-muted font-medium">{t('stats.rsd')}</div>
             </div>
             <div className="text-center px-4">
               <div className="text-4xl md:text-5xl font-mono font-bold text-text-primary mb-2">
                 <CountUpNumber value={15300} />
               </div>
-              <div className="text-text-muted font-medium">Aktivnih Korisnika</div>
+              <div className="text-text-muted font-medium">{t('stats.users')}</div>
             </div>
             <div className="text-center px-4">
               <div className="text-4xl md:text-5xl font-mono font-bold text-emerald-500 mb-2">
                 <CountUpNumber value={4200} />t
               </div>
-              <div className="text-text-muted font-medium">Smanjenje CO₂ emisija</div>
+              <div className="text-text-muted font-medium">{t('stats.co2')}</div>
             </div>
           </div>
         </div>
@@ -263,19 +264,19 @@ export const LandingPage: React.FC = () => {
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay" />
         
         <div className="relative z-10 max-w-4xl mx-auto text-center px-4">
-          <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">Ne bacajte vaš novac!</h2>
+          <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">{t('cta.title')}</h2>
           <p className="text-xl md:text-2xl opacity-90 mb-10 max-w-2xl mx-auto font-medium">
-            Započnite besplatnu analizu danas i saznajte koliko biste mogli da uštedite ulaganjem u pametne tehnologije.
+            {t('cta.text')}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link to="/calculator/led">
               <Button size="xl" className="w-full sm:w-auto bg-white text-primary hover:bg-surface-bg hover:scale-105" leftIcon={<LineChart className="w-5 h-5"/>}>
-                Pokrenite Kalkulator
+                {t('cta.button')}
               </Button>
             </Link>
-            <span className="text-sm opacity-80 mx-2">ili</span>
+            <span className="text-sm opacity-80 mx-2">{t('cta.or')}</span>
             <Link to="/shop" className="text-white underline hover:no-underline font-medium hover:text-accent-glow transition-colors">
-              Istražite katalog
+              {t('cta.catalogue')}
             </Link>
           </div>
         </div>

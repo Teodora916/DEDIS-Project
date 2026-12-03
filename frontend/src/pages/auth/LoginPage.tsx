@@ -11,15 +11,19 @@ import { authApi } from "@/api/auth";
 import { useAuthStore } from "@/stores/authStore";
 import type { AuthUser } from "@/stores/authStore";
 import { toast } from "sonner";
+import { useTranslation, Trans } from "react-i18next";
+import { formatNumber } from "@/lib/utils";
+import { v, type ValidationKey } from "./validation";
 
 const loginSchema = z.object({
-  email: z.string().email("Unesite validnu email adresu"),
-  password: z.string().min(1, "Unesite lozinku"),
+  email: z.string().email(v("emailInvalid")),
+  password: z.string().min(1, v("passwordRequired")),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export const LoginPage: React.FC = () => {
+  const { t } = useTranslation("auth");
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuthStore();
@@ -54,7 +58,7 @@ export const LoginPage: React.FC = () => {
       };
 
       login(user, response.accessToken, response.refreshToken);
-      toast.success(`Dobrodošli, ${response.firstName}!`);
+      toast.success(t("login.welcome", { name: response.firstName }));
 
       let targetPath = nextPath;
       if (user.role === "ADMIN" && targetPath === "/") {
@@ -65,7 +69,7 @@ export const LoginPage: React.FC = () => {
       navigate(targetPath, { replace: true });
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Prijavljivanje nije uspelo.";
+        err instanceof Error ? err.message : t("login.failed");
 
       if (
         message.toLowerCase().includes("unauthorized") ||
@@ -75,7 +79,7 @@ export const LoginPage: React.FC = () => {
         setError("email", { type: "manual", message: "" });
         setError("password", {
           type: "manual",
-          message: "Neispravan email ili lozinka",
+          message: t("login.invalidCredentials"),
         });
       } else {
         toast.error(message);
@@ -113,24 +117,23 @@ export const LoginPage: React.FC = () => {
           <div className="flex items-center gap-2 mb-6">
             <Leaf className="w-5 h-5 text-accent" />
             <span className="text-accent text-sm font-semibold tracking-wide uppercase">
-              Energetska efikasnost
+              {t("login.badge")}
             </span>
           </div>
           <h2 className="text-4xl font-display font-bold text-white leading-tight mb-6">
-            Uštedite do <span className="text-accent">80%</span>
+            {t("login.titleBefore")} <span className="text-accent">80%</span>
             <br />
-            na računu za struju
+            {t("login.titleAfter")}
           </h2>
           <p className="text-white/70 text-lg leading-relaxed">
-            Prijavite se i pristupite kalkulatorima, personalizovanim
-            preporukama i ekskluzivnim cenama.
+            {t("login.text")}
           </p>
 
           {/* Stats */}
           <div className="grid grid-cols-2 gap-4 mt-10">
             {[
-              { value: "15.300", label: "Aktivnih korisnika" },
-              { value: "8,5M+", label: "kWh uštede" },
+              { value: formatNumber(15300), label: t("login.statUsers") },
+              { value: `${formatNumber(8.5, 1)}M+`, label: t("login.statKwh") },
             ].map((stat) => (
               <div
                 key={stat.label}
@@ -166,15 +169,15 @@ export const LoginPage: React.FC = () => {
 
           <div className="mb-8">
             <h1 className="text-3xl font-display font-bold text-text-primary mb-2">
-              Dobrodošli nazad
+              {t("login.heading")}
             </h1>
             <p className="text-text-muted">
-              Nemate nalog?{" "}
+              {t("login.noAccount")}{" "}
               <Link
                 to="/auth/register"
                 className="text-primary font-semibold hover:underline"
               >
-                Registrujte se
+                {t("login.registerLink")}
               </Link>
             </p>
           </div>
@@ -182,7 +185,7 @@ export const LoginPage: React.FC = () => {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div>
               <label className="block text-sm font-semibold text-text-primary mb-1.5">
-                Email adresa
+                {t("login.email")}
               </label>
               <Input
                 type="email"
@@ -193,7 +196,7 @@ export const LoginPage: React.FC = () => {
               />
               {errors.email?.message && (
                 <p className="text-red-500 text-xs mt-1.5">
-                  {errors.email.message}
+                  {t(errors.email.message as ValidationKey)}
                 </p>
               )}
             </div>
@@ -201,13 +204,13 @@ export const LoginPage: React.FC = () => {
             <div>
               <div className="flex justify-between items-center mb-1.5">
                 <label className="block text-sm font-semibold text-text-primary">
-                  Lozinka
+                  {t("login.password")}
                 </label>
                 <button
                   type="button"
                   className="text-xs text-primary hover:underline"
                 >
-                  Zaboravili ste lozinku?
+                  {t("login.forgotPassword")}
                 </button>
               </div>
               <div className="relative">
@@ -232,7 +235,7 @@ export const LoginPage: React.FC = () => {
               </div>
               {errors.password?.message && (
                 <p className="text-red-500 text-xs mt-1.5">
-                  {errors.password.message}
+                  {t(errors.password.message as ValidationKey)}
                 </p>
               )}
             </div>
@@ -245,20 +248,20 @@ export const LoginPage: React.FC = () => {
               isLoading={isLoading}
               leftIcon={!isLoading ? <LogIn className="w-4 h-4" /> : undefined}
             >
-              Prijavi se
+              {t("login.submit")}
             </Button>
           </form>
 
           <div className="mt-8 pt-8 border-t border-surface-border text-center">
             <p className="text-xs text-text-muted">
-              Prijavom prihvatate naše{" "}
-              <Link to="/terms" className="text-primary hover:underline">
-                Uslove korišćenja
-              </Link>{" "}
-              i{" "}
-              <Link to="/privacy" className="text-primary hover:underline">
-                Politiku privatnosti
-              </Link>
+              <Trans
+                t={t}
+                i18nKey="login.consent"
+                components={{
+                  terms: <Link to="/terms" className="text-primary hover:underline" />,
+                  privacy: <Link to="/privacy" className="text-primary hover:underline" />,
+                }}
+              />
             </p>
           </div>
         </motion.div>

@@ -1,0 +1,55 @@
+{
+  "hero": {
+    "badge": "The next generation of energy efficiency",
+    "titleBefore": "Save up to",
+    "titleAfter": "on your electricity bill",
+    "description": "Manage your electricity use smartly. Calculate your savings with LED lighting and Smart Home devices, and buy at the best prices straight from our catalogue.",
+    "ctaCalc": "Calculate savings",
+    "ctaShop": "Browse the shop"
+  },
+  "liveCard": {
+    "title": "Daily savings in real time",
+    "totalUsers": "Total users",
+    "kwhSaved": "kWh saved",
+    "avgSavings": "Average savings:"
+  },
+  "features": {
+    "title": "Everything you need in one place",
+    "subtitle": "Switching to more efficient energy use has never been easier. Track, analyse and improve your home.",
+    "calculator": {
+      "title": "Accurate calculator",
+      "description": "Enter your current devices and instantly see how much money you are wasting and how long the investment takes to pay back."
+    },
+    "smartHome": {
+      "title": "Smart Home analysis",
+      "description": "Explore the impact of \"vampire power\" devices, smart thermostats and solar panels on your energy score."
+    },
+    "shop": {
+      "title": "Integrated shop",
+      "description": "Buy the recommended devices, mathematically optimised for cost-effectiveness, on a single platform."
+    }
+  },
+  "howItWorks": {
+    "title": "How does it work?",
+    "subtitle": "From optimisation to real savings in 4 easy steps.",
+    "steps": {
+      "enter": { "title": "Enter your data", "description": "Add your rooms and appliances." },
+      "analyse": { "title": "Get the analysis", "description": "Our algorithm calculates the return." },
+      "recommend": { "title": "See recommendations", "description": "The best-matched hardware." },
+      "save": { "title": "Save on your bill", "description": "A lasting cut in costs." }
+    }
+  },
+  "stats": {
+    "kwh": "kWh of electricity saved",
+    "rsd": "Dinars saved",
+    "users": "Active users",
+    "co2": "Reduction in CO₂ emissions"
+  },
+  "cta": {
+    "title": "Stop throwing your money away!",
+    "text": "Start a free analysis today and find out how much you could save by investing in smart technology.",
+    "button": "Open the calculator",
+    "or": "or",
+    "catalogue": "Explore the catalogue"
+  }
+}

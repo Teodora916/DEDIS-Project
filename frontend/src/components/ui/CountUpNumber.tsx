@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useInView } from "framer-motion";
-import { formatRSD, formatKwh, formatPercent } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import { formatRSD, formatKwh, formatPercent, formatNumber } from "@/lib/utils";
 
 interface CountUpNumberProps {
   value: number;
@@ -20,6 +21,8 @@ export const CountUpNumber: React.FC<CountUpNumberProps> = ({
   const [currentValue, setCurrentValue] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
+  // Subscribing to i18n re-renders the number in the new locale when the language changes.
+  useTranslation();
 
   useEffect(() => {
     if (!isInView) return;
@@ -57,10 +60,7 @@ export const CountUpNumber: React.FC<CountUpNumberProps> = ({
       case 'percent':
         return formatPercent(currentValue / 100);
       default:
-        return currentValue.toLocaleString('sr-RS', {
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals
-        });
+        return formatNumber(currentValue, decimals);
     }
   };
 

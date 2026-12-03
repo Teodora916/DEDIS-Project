@@ -37,15 +37,15 @@ export const Navbar: React.FC = () => {
       // ignore API errors on logout
     }
     logout();
-    toast.success('Uspešno ste se odjavili.');
+    toast.success(t('toast.loggedOut'));
     navigate('/');
     setIsMobileMenuOpen(false);
   };
 
   const navLinks = [
-    { name: t('nav.home', 'Početna'), path: '/' },
-    { name: t('nav.shop', 'Prodavnica'), path: '/shop' },
-    { name: t('nav.about', 'O nama'), path: '/about' },
+    { name: t('nav.home'), path: '/' },
+    { name: t('nav.shop'), path: '/shop' },
+    { name: t('nav.about'), path: '/about' },
   ];
 
   return (
@@ -78,7 +78,7 @@ export const Navbar: React.FC = () => {
                   cn('font-medium hover:text-primary transition-colors', isActive && 'text-primary font-bold')
                 }
               >
-                {t('nav.home', 'Početna')}
+                {t('nav.home')}
               </NavLink>
 
               {/* Calculators dropdown */}
@@ -88,7 +88,7 @@ export const Navbar: React.FC = () => {
                 onMouseLeave={() => setIsCalcDropdownOpen(false)}
               >
                 <button className="flex items-center gap-1 font-medium hover:text-primary transition-colors py-2">
-                  {t('nav.calculators', 'Kalkulator')} <ChevronDown className="h-4 w-4" />
+                  {t('nav.calculators')} <ChevronDown className="h-4 w-4" />
                 </button>
                 <AnimatePresence>
                   {isCalcDropdownOpen && (
@@ -103,7 +103,7 @@ export const Navbar: React.FC = () => {
                         className="block px-4 py-2.5 hover:bg-surface-subtle transition-colors text-sm"
                         onClick={() => setIsCalcDropdownOpen(false)}
                       >
-                        LED Kalkulator
+                        {t('nav.ledCalculator')}
                       </Link>
                       {/* <Link
                         to="/calculator/smarthome"
@@ -123,7 +123,7 @@ export const Navbar: React.FC = () => {
                   cn('font-medium hover:text-primary transition-colors', isActive && 'text-primary font-bold')
                 }
               >
-                {t('nav.shop', 'Prodavnica')}
+                {t('nav.shop')}
               </NavLink>
 
               <NavLink
@@ -132,7 +132,7 @@ export const Navbar: React.FC = () => {
                   cn('font-medium hover:text-primary transition-colors', isActive && 'text-primary font-bold')
                 }
               >
-                {t('nav.about', 'O nama')}
+                {t('nav.about')}
               </NavLink>
             </div>
 
@@ -141,7 +141,7 @@ export const Navbar: React.FC = () => {
               <ThemeToggle />
               <LanguageSwitcher />
 
-              <Link to="/cart" className="relative group p-2">
+              <Link to="/cart" className="relative group p-2" aria-label={t('a11y.cart')}>
                 <ShoppingCart className="h-6 w-6 text-text-primary group-hover:text-primary transition-colors" />
                 <AnimatePresence>
                   {cartItemCount > 0 && (
@@ -158,7 +158,7 @@ export const Navbar: React.FC = () => {
                 </AnimatePresence>
               </Link>
 
-              <Link to="/wishlist" className="p-2 hover:text-red-500 transition-colors">
+              <Link to="/wishlist" className="p-2 hover:text-red-500 transition-colors" aria-label={t('a11y.wishlist')}>
                 <Heart className="h-6 w-6" />
               </Link>
 
@@ -191,7 +191,7 @@ export const Navbar: React.FC = () => {
                           onClick={() => setIsUserDropdownOpen(false)}
                         >
                           <User className="w-4 h-4 text-text-muted" />
-                          Moj nalog
+                          {t('nav.myAccount')}
                         </Link>
                         <Link
                           to="/wishlist"
@@ -199,7 +199,7 @@ export const Navbar: React.FC = () => {
                           onClick={() => setIsUserDropdownOpen(false)}
                         >
                           <Heart className="w-4 h-4 text-text-muted" />
-                          Lista želja
+                          {t('nav.wishlist')}
                         </Link>
                         <Link
                           to="/orders"
@@ -207,7 +207,7 @@ export const Navbar: React.FC = () => {
                           onClick={() => setIsUserDropdownOpen(false)}
                         >
                           <Package className="w-4 h-4 text-text-muted" />
-                          Moje narudžbine
+                          {t('nav.myOrders')}
                         </Link>
                         {user?.role === 'ADMIN' && (
                           <Link
@@ -216,7 +216,7 @@ export const Navbar: React.FC = () => {
                             onClick={() => setIsUserDropdownOpen(false)}
                           >
                             <User className="w-4 h-4 text-text-muted" />
-                            Admin panel
+                            {t('nav.adminPanel')}
                           </Link>
                         )}
                         <button
@@ -224,7 +224,7 @@ export const Navbar: React.FC = () => {
                           className="w-full flex items-center gap-2 px-4 py-2.5 hover:bg-red-50 hover:text-red-600 transition-colors text-sm text-text-secondary border-t border-surface-border mt-1"
                         >
                           <LogOut className="w-4 h-4" />
-                          Odjavi se
+                          {t('nav.logout')}
                         </button>
                       </motion.div>
                     )}
@@ -233,10 +233,10 @@ export const Navbar: React.FC = () => {
               ) : (
                 <div className="flex items-center gap-2">
                   <Link to="/auth/login">
-                    <Button variant="ghost" size="sm">{t('nav.login', 'Prijava')}</Button>
+                    <Button variant="ghost" size="sm">{t('nav.login')}</Button>
                   </Link>
                   <Link to="/auth/register">
-                    <Button variant="primary" size="sm">Registruj se</Button>
+                    <Button variant="primary" size="sm">{t('nav.register')}</Button>
                   </Link>
                 </div>
               )}
@@ -244,10 +244,10 @@ export const Navbar: React.FC = () => {
 
             {/* Mobile nav right */}
             <div className="md:hidden flex items-center gap-3">
-              <Link to="/wishlist" className="relative p-2">
+              <Link to="/wishlist" className="relative p-2" aria-label={t('a11y.wishlist')}>
                 <Heart className="h-6 w-6" />
               </Link>
-              <Link to="/cart" className="relative">
+              <Link to="/cart" className="relative" aria-label={t('a11y.cart')}>
                 <ShoppingCart className="h-6 w-6" />
                 {cartItemCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-accent text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
@@ -258,6 +258,7 @@ export const Navbar: React.FC = () => {
               <button
                 className="text-text-primary focus:outline-none"
                 onClick={() => setIsMobileMenuOpen(true)}
+                aria-label={t('a11y.openMenu')}
               >
                 <Menu className="h-6 w-6" />
               </button>
@@ -291,7 +292,7 @@ export const Navbar: React.FC = () => {
                   </div>
                   <span className="font-display font-bold text-xl text-primary">LumiSave</span>
                 </div>
-                <button onClick={() => setIsMobileMenuOpen(false)}>
+                <button onClick={() => setIsMobileMenuOpen(false)} aria-label={t('a11y.closeMenu')}>
                   <X className="h-6 w-6 text-text-muted hover:text-text-primary" />
                 </button>
               </div>
@@ -309,9 +310,9 @@ export const Navbar: React.FC = () => {
                 ))}
 
                 <div className="py-1">
-                  <div className="text-xs font-semibold text-text-muted uppercase tracking-wider px-3 mb-2 mt-2">Kalkulatori</div>
+                  <div className="text-xs font-semibold text-text-muted uppercase tracking-wider px-3 mb-2 mt-2">{t('nav.calculators')}</div>
                   <Link to="/calculator/led" className="block px-3 py-2.5 rounded-xl text-text-primary text-sm hover:bg-surface-subtle transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
-                    LED Kalkulator
+                    {t('nav.ledCalculator')}
                   </Link>
                   {/* <Link to="/calculator/smarthome" className="block px-3 py-2.5 rounded-xl text-text-primary text-sm hover:bg-surface-subtle transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
                     Smart Home Kalkulator
@@ -325,29 +326,29 @@ export const Navbar: React.FC = () => {
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     <Package className="w-4 h-4 text-text-muted" />
-                    Moje narudžbine
+                    {t('nav.myOrders')}
                   </Link>
                 )}
               </div>
 
               <div className="mt-auto flex flex-col gap-3 pt-4 border-t border-surface-border">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-text-primary text-sm">Tema</span>
+                  <span className="font-medium text-text-primary text-sm">{t('nav.theme')}</span>
                   <ThemeToggle />
                 </div>
 
                 {isAuthenticated ? (
                   <Button variant="danger" className="w-full" onClick={handleLogout}>
                     <LogOut className="w-4 h-4 mr-2" />
-                    Odjavi se
+                    {t('nav.logout')}
                   </Button>
                 ) : (
                   <div className="flex flex-col gap-2">
                     <Link to="/auth/login" onClick={() => setIsMobileMenuOpen(false)}>
-                      <Button variant="secondary" className="w-full">Prijavi se</Button>
+                      <Button variant="secondary" className="w-full">{t('nav.login')}</Button>
                     </Link>
                     <Link to="/auth/register" onClick={() => setIsMobileMenuOpen(false)}>
-                      <Button variant="primary" className="w-full">Registruj se</Button>
+                      <Button variant="primary" className="w-full">{t('nav.register')}</Button>
                     </Link>
                   </div>
                 )}

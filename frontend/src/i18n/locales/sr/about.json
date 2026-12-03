@@ -1,0 +1,58 @@
+{
+  "hero": {
+    "badge": "O nama",
+    "titleLine1": "Misija koja",
+    "titleLine2": "štedi planetu",
+    "text": "LumiSave je nastao iz jednostavne ideje — svako domaćinstvo u Srbiji može da smanji račun za struju za najmanje 40%, samo uz prave informacije i pristup efikasnom hardveru."
+  },
+  "stats": {
+    "users": "Aktivnih korisnika",
+    "kwh": "kWh uštede",
+    "rsd": "RSD uštedeno",
+    "co2": "Tona CO₂ manje"
+  },
+  "story": {
+    "badge": "Naša priča",
+    "titleLine1": "Počelo je iz frustracije",
+    "titleLine2": "zbog visokih računa",
+    "p1": "Osnivači LumiSave-a su 2023. shvatili da prosečna srpska porodica plaća FAR više nego što mora — jednostavno zbog nedostatka informacija o efikasnijem osvetljenju i pametnim uređajima.",
+    "p2": "Napravili smo najprecizniji kalkulator za LED zamenu i Smart Home analizu u regionu, a zatim dodali i prodavnicu odobrenih, matematički optimizovanih uređaja.",
+    "points": {
+      "free": "Besplatni kalkulatori dostupni svima",
+      "verified": "Provereni podaci o cenama električne energije",
+      "direct": "Direktna veza između analize i kupovine"
+    }
+  },
+  "milestones": {
+    "y2023": "Osnivanje LumiSave-a i lansiranje beta verzije kalkulatora.",
+    "y2024": "Prešli smo 10.000 korisnika i pokrenuli prodavnicu LED komponenti.",
+    "y2025": "Smart Home integracija, Stripe plaćanje i rast na 15.000+ korisnika.",
+    "y2026": "Ekspanzija na region — cilj: 50.000 domaćinstava do kraja godine."
+  },
+  "values": {
+    "title": "Naše vrednosti",
+    "subtitle": "Principi koji vode svaku odluku u LumiSave-u.",
+    "efficiency": {
+      "title": "Efikasnost",
+      "description": "Svako rešenje koje nudimo prolazi kroz rigoroznu analizu isplativosti i energetskog uticaja."
+    },
+    "sustainability": {
+      "title": "Održivost",
+      "description": "Naš cilj je smanjenje ugljeničnog otiska domaćinstava u Srbiji za 30% do 2030. godine."
+    },
+    "transparency": {
+      "title": "Transparentnost",
+      "description": "Svi kalkulatori koriste realne cene električne energije i verifikovane tehničke podatke."
+    },
+    "community": {
+      "title": "Zajednica",
+      "description": "Gradimo platformu za deljenje znanja o energetskoj efikasnosti između korisnika."
+    }
+  },
+  "cta": {
+    "title": "Pridružite nam se danas",
+    "text": "Počnite sa besplatnim kalkulatorom i otkrijte koliko možete uštedeti.",
+    "calculator": "Pokreni kalkulator",
+    "shop": "Istražite prodavnicu"
+  }
+}

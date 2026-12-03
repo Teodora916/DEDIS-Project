@@ -1,0 +1,50 @@
+{
+  "nav": {
+    "home": "Početna",
+    "shop": "Prodavnica",
+    "about": "O nama",
+    "calculators": "Kalkulatori",
+    "ledCalculator": "LED kalkulator",
+    "login": "Prijava",
+    "register": "Registruj se",
+    "myAccount": "Moj nalog",
+    "wishlist": "Lista želja",
+    "myOrders": "Moje narudžbine",
+    "adminPanel": "Admin panel",
+    "logout": "Odjavi se",
+    "theme": "Tema"
+  },
+  "footer": {
+    "tagline": "Inovativno rešenje za optimizaciju kućnog budžeta i prelazak na energetski efikasne tehnologije.",
+    "quickLinks": "Brzi linkovi",
+    "smartHomeAnalysis": "Smart Home analiza",
+    "faq": "Česta pitanja",
+    "newsletterTitle": "Prijavite se na newsletter",
+    "newsletterText": "Budite u toku sa najnovijim ponudama LED sijalica i savetima za uštedu.",
+    "emailPlaceholder": "Vaša email adresa",
+    "subscribe": "Prijavi se",
+    "rights": "Sva prava zadržana.",
+    "privacy": "Politika privatnosti",
+    "terms": "Uslovi korišćenja"
+  },
+  "a11y": {
+    "changeLanguage": "Promeni jezik",
+    "toggleTheme": "Promeni temu",
+    "openMenu": "Otvori meni",
+    "closeMenu": "Zatvori meni",
+    "cart": "Korpa",
+    "wishlist": "Lista želja"
+  },
+  "toast": {
+    "loggedOut": "Uspešno ste se odjavili."
+  },
+  "errors": {
+    "server": "Server greška, pokušajte ponovo kasnije.",
+    "generic": "Došlo je do greške u zahtevu."
+  },
+  "comingSoon": {
+    "title": "Uskoro",
+    "text": "Ovaj deo LumiSave-a (kalkulatori, prodavnica, korpa, narudžbine) planiran je za naredne faze implementacije.",
+    "back": "Nazad na početnu"
+  }
+}

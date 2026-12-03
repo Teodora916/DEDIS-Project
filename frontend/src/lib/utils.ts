@@ -1,12 +1,20 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { getLocale } from "@/i18n/config"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+export function formatNumber(value: number, decimals = 0): string {
+  return new Intl.NumberFormat(getLocale(), {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
+}
+
 export function formatRSD(amount: number): string {
-  return new Intl.NumberFormat('sr-RS', {
+  return new Intl.NumberFormat(getLocale(), {
     style: 'currency',
     currency: 'RSD',
     minimumFractionDigits: 0,
@@ -15,14 +23,14 @@ export function formatRSD(amount: number): string {
 }
 
 export function formatKwh(kwh: number): string {
-  return new Intl.NumberFormat('sr-RS', {
+  return new Intl.NumberFormat(getLocale(), {
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,
   }).format(kwh) + ' kWh';
 }
 
 export function formatPercent(decimal: number): string {
-  return new Intl.NumberFormat('sr-RS', {
+  return new Intl.NumberFormat(getLocale(), {
     style: 'percent',
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,

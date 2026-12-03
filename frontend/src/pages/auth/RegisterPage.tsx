@@ -12,26 +12,31 @@ import { useAuthStore } from '@/stores/authStore';
 import type { AuthUser } from '@/stores/authStore';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useTranslation, Trans } from 'react-i18next';
+import type { Resources } from '@/i18n/resources';
+import { v, type ValidationKey } from './validation';
 
 const registerSchema = z.object({
-  firstName: z.string().min(2, 'Ime mora imati bar 2 karaktera'),
-  lastName: z.string().min(2, 'Prezime mora imati bar 2 karaktera'),
-  email: z.string().email('Unesite validnu email adresu'),
+  firstName: z.string().min(2, v('firstNameMin')),
+  lastName: z.string().min(2, v('lastNameMin')),
+  email: z.string().email(v('emailInvalid')),
   password: z
     .string()
-    .min(8, 'Lozinka mora imati bar 8 karaktera')
-    .regex(/[A-Z]/, 'Mora sadržati bar jedno veliko slovo')
-    .regex(/[0-9]/, 'Mora sadržati bar jedan broj')
-    .regex(/[^a-zA-Z0-9]/, 'Mora sadržati bar jedan specijalni karakter'),
+    .min(8, v('passwordMin'))
+    .regex(/[A-Z]/, v('passwordUppercase'))
+    .regex(/[0-9]/, v('passwordNumber'))
+    .regex(/[^a-zA-Z0-9]/, v('passwordSpecial')),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: 'Lozinke se ne podudaraju',
+  message: v('passwordsMismatch'),
   path: ['confirmPassword'],
 });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
-const getPasswordStrength = (password: string): { score: number; label: string; color: string } => {
+type StrengthKey = keyof Resources['auth']['strength'];
+
+const getPasswordStrength = (password: string): { score: number; label: StrengthKey; color: string } => {
   let score = 0;
   if (password.length >= 8) score++;
   if (/[A-Z]/.test(password)) score++;
@@ -39,13 +44,14 @@ const getPasswordStrength = (password: string): { score: number; label: string; 
   if (/[^a-zA-Z0-9]/.test(password)) score++;
   if (password.length >= 12) score++;
 
-  if (score <= 1) return { score, label: 'Slaba', color: 'bg-red-500' };
-  if (score <= 2) return { score, label: 'Srednja', color: 'bg-orange-400' };
-  if (score <= 3) return { score, label: 'Dobra', color: 'bg-yellow-400' };
-  return { score, label: 'Jaka', color: 'bg-accent' };
+  if (score <= 1) return { score, label: 'weak', color: 'bg-red-500' };
+  if (score <= 2) return { score, label: 'medium', color: 'bg-orange-400' };
+  if (score <= 3) return { score, label: 'good', color: 'bg-yellow-400' };
+  return { score, label: 'strong', color: 'bg-accent' };
 };
 
 export const RegisterPage: React.FC = () => {
+  const { t } = useTranslation('auth');
   const navigate = useNavigate();
   const { login } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
@@ -79,22 +85,19 @@ export const RegisterPage: React.FC = () => {
       };
 
       login(user, response.accessToken, response.refreshToken);
-      toast.success(`Dobrodošli, ${response.firstName}! Nalog je uspešno kreiran.`);
+      toast.success(t('register.success', { name: response.firstName }));
       navigate('/', { replace: true });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Registracija nije uspela.';
+      const message = err instanceof Error ? err.message : t('register.failed');
       toast.error(message);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const benefits = [
-    'Pun pristup LED i Smart Home kalkulatorima',
-    'Ekskluzivne cene u prodavnici',
-    'Praćenje istorije narudžbina',
-    'Personalizovane preporuke uštede',
-  ];
+  const benefits = (['calculators', 'prices', 'orders', 'recommendations'] as const).map((key) =>
+    t(`register.benefits.${key}`)
+  );
 
   return (
     <div className="min-h-screen flex">
@@ -118,13 +121,13 @@ export const RegisterPage: React.FC = () => {
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-6">
             <Leaf className="w-5 h-5 text-accent" />
-            <span className="text-accent text-sm font-semibold tracking-wide uppercase">Registracija</span>
+            <span className="text-accent text-sm font-semibold tracking-wide uppercase">{t('register.badge')}</span>
           </div>
           <h2 className="text-4xl font-display font-bold text-white leading-tight mb-6">
-            Počnite da štedite<br /><span className="text-accent">od prvog dana</span>
+            {t('register.titleLine1')}<br /><span className="text-accent">{t('register.titleLine2')}</span>
           </h2>
           <p className="text-white/70 mb-8">
-            Kreirajte besplatan nalog i otkrijte koliko novca možete da uštedite.
+            {t('register.text')}
           </p>
 
           <div className="flex flex-col gap-3">
@@ -158,12 +161,12 @@ export const RegisterPage: React.FC = () => {
 
           <div className="mb-8">
             <h1 className="text-3xl font-display font-bold text-text-primary mb-2">
-              Kreirajte nalog
+              {t('register.heading')}
             </h1>
             <p className="text-text-muted">
-              Već imate nalog?{' '}
+              {t('register.haveAccount')}{' '}
               <Link to="/auth/login" className="text-primary font-semibold hover:underline">
-                Prijavite se
+                {t('register.loginLink')}
               </Link>
             </p>
           </div>
@@ -171,33 +174,33 @@ export const RegisterPage: React.FC = () => {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-semibold text-text-primary mb-1.5">Ime</label>
+                <label className="block text-sm font-semibold text-text-primary mb-1.5">{t('register.firstName')}</label>
                 <Input
-                  placeholder="Marko"
+                  placeholder={t('register.firstNamePlaceholder')}
                   {...register('firstName')}
                   error={!!errors.firstName}
                   className="h-11"
                 />
                 {errors.firstName && (
-                  <p className="text-red-500 text-xs mt-1">{errors.firstName.message}</p>
+                  <p className="text-red-500 text-xs mt-1">{t(errors.firstName.message as ValidationKey)}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-semibold text-text-primary mb-1.5">Prezime</label>
+                <label className="block text-sm font-semibold text-text-primary mb-1.5">{t('register.lastName')}</label>
                 <Input
-                  placeholder="Petrović"
+                  placeholder={t('register.lastNamePlaceholder')}
                   {...register('lastName')}
                   error={!!errors.lastName}
                   className="h-11"
                 />
                 {errors.lastName && (
-                  <p className="text-red-500 text-xs mt-1">{errors.lastName.message}</p>
+                  <p className="text-red-500 text-xs mt-1">{t(errors.lastName.message as ValidationKey)}</p>
                 )}
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-text-primary mb-1.5">Email adresa</label>
+              <label className="block text-sm font-semibold text-text-primary mb-1.5">{t('register.email')}</label>
               <Input
                 type="email"
                 placeholder="primer@gmail.com"
@@ -206,16 +209,16 @@ export const RegisterPage: React.FC = () => {
                 className="h-11"
               />
               {errors.email && (
-                <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
+                <p className="text-red-500 text-xs mt-1">{t(errors.email.message as ValidationKey)}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-text-primary mb-1.5">Lozinka</label>
+              <label className="block text-sm font-semibold text-text-primary mb-1.5">{t('register.password')}</label>
               <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Min. 8 karaktera"
+                  placeholder={t('register.passwordPlaceholder')}
                   {...register('password')}
                   error={!!errors.password}
                   className="h-11 pr-11"
@@ -229,7 +232,7 @@ export const RegisterPage: React.FC = () => {
                 </button>
               </div>
               {errors.password && (
-                <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>
+                <p className="text-red-500 text-xs mt-1">{t(errors.password.message as ValidationKey)}</p>
               )}
 
               {/* Password strength meter */}
@@ -249,18 +252,18 @@ export const RegisterPage: React.FC = () => {
                     ))}
                   </div>
                   <p className="text-xs text-text-muted">
-                    Jačina lozinke: <span className="font-medium text-text-primary">{strength.label}</span>
+                    {t('register.strengthLabel')} <span className="font-medium text-text-primary">{t(`strength.${strength.label}`)}</span>
                   </p>
                 </div>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-text-primary mb-1.5">Potvrdi lozinku</label>
+              <label className="block text-sm font-semibold text-text-primary mb-1.5">{t('register.confirmPassword')}</label>
               <div className="relative">
                 <Input
                   type={showConfirm ? 'text' : 'password'}
-                  placeholder="Ponovite lozinku"
+                  placeholder={t('register.confirmPasswordPlaceholder')}
                   {...register('confirmPassword')}
                   error={!!errors.confirmPassword}
                   className="h-11 pr-11"
@@ -274,7 +277,7 @@ export const RegisterPage: React.FC = () => {
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="text-red-500 text-xs mt-1">{errors.confirmPassword.message}</p>
+                <p className="text-red-500 text-xs mt-1">{t(errors.confirmPassword.message as ValidationKey)}</p>
               )}
             </div>
 
@@ -286,16 +289,20 @@ export const RegisterPage: React.FC = () => {
               isLoading={isLoading}
               leftIcon={!isLoading ? <UserPlus className="w-4 h-4" /> : undefined}
             >
-              Kreiraj nalog
+              {t('register.submit')}
             </Button>
           </form>
 
           <div className="mt-6 pt-6 border-t border-surface-border text-center">
             <p className="text-xs text-text-muted">
-              Registracijom prihvatate naše{' '}
-              <Link to="/terms" className="text-primary hover:underline">Uslove korišćenja</Link>
-              {' '}i{' '}
-              <Link to="/privacy" className="text-primary hover:underline">Politiku privatnosti</Link>
+              <Trans
+                t={t}
+                i18nKey="register.consent"
+                components={{
+                  terms: <Link to="/terms" className="text-primary hover:underline" />,
+                  privacy: <Link to="/privacy" className="text-primary hover:underline" />,
+                }}
+              />
             </p>
           </div>
         </motion.div>

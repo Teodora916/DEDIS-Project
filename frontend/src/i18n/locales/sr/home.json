@@ -1,0 +1,55 @@
+{
+  "hero": {
+    "badge": "Nova generacija energetske efikasnosti",
+    "titleBefore": "Uštedite do",
+    "titleAfter": "na računu za struju",
+    "description": "Pametno upravljajte potrošnjom električne energije. Izračunajte uštedu sa LED rasvetom i Smart Home uređajima, i kupujte po najboljim cenama direktno iz našeg kataloga.",
+    "ctaCalc": "Izračunaj uštedu",
+    "ctaShop": "Pogledaj prodavnicu"
+  },
+  "liveCard": {
+    "title": "Dnevna ušteda u realnom vremenu",
+    "totalUsers": "Ukupno korisnika",
+    "kwhSaved": "Uštedeno kWh",
+    "avgSavings": "Prosečna ušteda iznosi"
+  },
+  "features": {
+    "title": "Sve što vam je potrebno na jednom mestu",
+    "subtitle": "Prelazak na efikasniju potrošnju energije nikada nije bio lakši. Pratite, analizirajte i unapredite svoj dom.",
+    "calculator": {
+      "title": "Precizan kalkulator",
+      "description": "Unesite trenutne uređaje i odmah saznajte koliko novca rasipate, i koji je period povrata investicije."
+    },
+    "smartHome": {
+      "title": "Smart Home analiza",
+      "description": "Istražite uticaj \"vampire power\" uređaja, pametnih termostata i solarnih panela na vaš energetski skor."
+    },
+    "shop": {
+      "title": "Integrisana prodavnica",
+      "description": "Kupite preporučene uređaje koji su vam matematički optimizovani po isplativosti na jednoj platformi."
+    }
+  },
+  "howItWorks": {
+    "title": "Kako funkcioniše?",
+    "subtitle": "Proces optimizacije do ostvarivanja uštede u 4 laka koraka.",
+    "steps": {
+      "enter": { "title": "Unesi podatke", "description": "Dodajte prostore i aparate." },
+      "analyse": { "title": "Dobij analizu", "description": "Naš algoritam računa profit." },
+      "recommend": { "title": "Vidi preporuke", "description": "Najbolje izabran hardver." },
+      "save": { "title": "Uštedi na računu", "description": "Trajno smanjenje troškova." }
+    }
+  },
+  "stats": {
+    "kwh": "Ušteđenih kWh struje",
+    "rsd": "Sačuvanih dinara",
+    "users": "Aktivnih korisnika",
+    "co2": "Smanjenje CO₂ emisija"
+  },
+  "cta": {
+    "title": "Ne bacajte vaš novac!",
+    "text": "Započnite besplatnu analizu danas i saznajte koliko biste mogli da uštedite ulaganjem u pametne tehnologije.",
+    "button": "Pokrenite kalkulator",
+    "or": "ili",
+    "catalogue": "Istražite katalog"
+  }
+}

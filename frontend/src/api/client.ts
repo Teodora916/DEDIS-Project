@@ -1,3 +1,5 @@
+import i18n from '@/i18n/config';
+
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
 
 // Lazy import to avoid circular dependency with auth store
@@ -76,13 +78,13 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       try {
         const { toast } = await import('sonner');
         if (response.status >= 500) {
-          toast.error('Server greška, pokušajte ponovo kasnije.');
+          toast.error(i18n.t('errors.server'));
         } else if (validationErrors.length > 0) {
           toast.error(errorMessage, {
             description: validationErrors.join('\n'),
           });
         } else {
-          toast.error(errorMessage || 'Došlo je do greške u zahtevu.');
+          toast.error(errorMessage || i18n.t('errors.generic'));
         }
       } catch {
         // toast not available — silently continue

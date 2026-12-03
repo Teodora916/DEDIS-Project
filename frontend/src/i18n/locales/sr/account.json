@@ -1,0 +1,9 @@
+{
+  "title": "Moj nalog",
+  "email": "Email",
+  "role": "Uloga",
+  "userId": "ID korisnika",
+  "tokenCheck": "Provera tokena",
+  "tokenAccepted": "API je prihvatio access token",
+  "checking": "Provera..."
+}

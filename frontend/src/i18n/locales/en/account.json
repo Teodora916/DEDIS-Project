@@ -1,0 +1,9 @@
+{
+  "title": "My account",
+  "email": "Email",
+  "role": "Role",
+  "userId": "User ID",
+  "tokenCheck": "Token check",
+  "tokenAccepted": "Access token accepted by the API",
+  "checking": "Checking..."
+}

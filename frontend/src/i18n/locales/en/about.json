@@ -1,0 +1,58 @@
+{
+  "hero": {
+    "badge": "About us",
+    "titleLine1": "A mission that",
+    "titleLine2": "saves the planet",
+    "text": "LumiSave grew out of a simple idea: every household in Serbia can cut its electricity bill by at least 40%, given the right information and access to efficient hardware."
+  },
+  "stats": {
+    "users": "Active users",
+    "kwh": "kWh saved",
+    "rsd": "RSD saved",
+    "co2": "Tonnes less CO₂"
+  },
+  "story": {
+    "badge": "Our story",
+    "titleLine1": "It started with frustration",
+    "titleLine2": "over high bills",
+    "p1": "In 2023 the founders of LumiSave realised that the average Serbian family pays FAR more than it has to, simply for lack of information about more efficient lighting and smart devices.",
+    "p2": "We built the most accurate LED replacement and Smart Home calculator in the region, and then added a shop of approved, mathematically optimised devices.",
+    "points": {
+      "free": "Free calculators available to everyone",
+      "verified": "Verified electricity price data",
+      "direct": "A direct link between analysis and purchase"
+    }
+  },
+  "milestones": {
+    "y2023": "LumiSave is founded and the calculator beta launches.",
+    "y2024": "We pass 10,000 users and open the LED component shop.",
+    "y2025": "Smart Home integration, Stripe payments and growth to 15,000+ users.",
+    "y2026": "Expansion across the region, aiming for 50,000 households by the end of the year."
+  },
+  "values": {
+    "title": "Our values",
+    "subtitle": "The principles behind every decision at LumiSave.",
+    "efficiency": {
+      "title": "Efficiency",
+      "description": "Every solution we offer goes through a rigorous analysis of cost-effectiveness and energy impact."
+    },
+    "sustainability": {
+      "title": "Sustainability",
+      "description": "Our goal is to cut the carbon footprint of households in Serbia by 30% by 2030."
+    },
+    "transparency": {
+      "title": "Transparency",
+      "description": "All calculators use real electricity prices and verified technical data."
+    },
+    "community": {
+      "title": "Community",
+      "description": "We are building a platform where users share knowledge about energy efficiency."
+    }
+  },
+  "cta": {
+    "title": "Join us today",
+    "text": "Start with the free calculator and discover how much you can save.",
+    "calculator": "Open the calculator",
+    "shop": "Explore the shop"
+  }
+}

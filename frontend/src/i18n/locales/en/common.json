@@ -1,0 +1,50 @@
+{
+  "nav": {
+    "home": "Home",
+    "shop": "Shop",
+    "about": "About us",
+    "calculators": "Calculators",
+    "ledCalculator": "LED Calculator",
+    "login": "Log in",
+    "register": "Sign up",
+    "myAccount": "My account",
+    "wishlist": "Wishlist",
+    "myOrders": "My orders",
+    "adminPanel": "Admin panel",
+    "logout": "Log out",
+    "theme": "Theme"
+  },
+  "footer": {
+    "tagline": "An innovative way to optimise your household budget and switch to energy-efficient technology.",
+    "quickLinks": "Quick links",
+    "smartHomeAnalysis": "Smart Home Analysis",
+    "faq": "FAQ",
+    "newsletterTitle": "Subscribe to our newsletter",
+    "newsletterText": "Stay up to date with the latest LED bulb deals and energy-saving tips.",
+    "emailPlaceholder": "Your email address",
+    "subscribe": "Subscribe",
+    "rights": "All rights reserved.",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
+  },
+  "a11y": {
+    "changeLanguage": "Change language",
+    "toggleTheme": "Toggle theme",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "cart": "Cart",
+    "wishlist": "Wishlist"
+  },
+  "toast": {
+    "loggedOut": "You have been logged out."
+  },
+  "errors": {
+    "server": "Server error, please try again later.",
+    "generic": "Something went wrong with the request."
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "text": "This part of LumiSave (calculators, shop, cart, orders) is planned for the next implementation phases.",
+    "back": "Back to home"
+  }
+}
