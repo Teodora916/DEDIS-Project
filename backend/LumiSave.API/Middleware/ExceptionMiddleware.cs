@@ -24,6 +24,12 @@ public class ExceptionMiddleware
         {
             await _next(context);
         }
+        catch (BusinessException ex)
+        {
+            // Expected outcomes (wrong password, not found, validation): no stack trace
+            _logger.LogWarning("{ExceptionType}: {Message}", ex.GetType().Name, ex.Message);
+            await HandleExceptionAsync(context, ex);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception: {Message}", ex.Message);

@@ -29,8 +29,22 @@ services:
       - Jwt__Key=${JWT_KEY:-dev-only-secret-key-change-me-0123456789abcdef}
       - ASPNETCORE_ENVIRONMENT=Development
       - DOTNET_USE_POLLING_FILE_WATCHER=true
+      # No browser exists inside the container; stop dotnet watch from trying to open Swagger
+      - DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER=1
+      # Keep the console readable: hide the SQL text of every EF Core command
+      - Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command=Warning
     volumes:
       - ./backend:/src
+      # Give the container its own bin/obj so Linux build output never mixes with
+      # the Windows bin/obj on the host (.dockerignore does not apply to bind mounts)
+      - /src/LumiSave.API/bin
+      - /src/LumiSave.API/obj
+      - /src/LumiSave.Application/bin
+      - /src/LumiSave.Application/obj
+      - /src/LumiSave.Domain/bin
+      - /src/LumiSave.Domain/obj
+      - /src/LumiSave.Infrastructure/bin
+      - /src/LumiSave.Infrastructure/obj
     depends_on:
       postgres:
         condition: service_healthy
