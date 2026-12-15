@@ -1,3 +1,5 @@
+using System.Globalization;
+using LumiSave.Application.Calculation;
 using LumiSave.Domain.Entities;
 using LumiSave.Domain.Helpers;
 using Microsoft.AspNetCore.Identity;
@@ -420,37 +422,45 @@ public static class DataSeeder
         await context.SaveChangesAsync();
     }
 
+    // Calculation parameters (FR-18). Missing keys are added on every start, so a database
+    // created before a parameter existed gets it too; keys that are no longer used are removed.
     private static async Task SeedSystemSettingsAsync(AppDbContext context)
     {
-        if (await context.SystemSettings.AnyAsync()) return;
-
-        var settings = new List<SystemSetting>
+        var t = EpsTariff.Default;
+        var wanted = new List<SystemSetting>
         {
-            new() { 
-                Id = Guid.NewGuid(), 
-                Key = "Co2FactorKgPerKwh", 
-                Value = "0.417", 
-                Type = "decimal", 
-                Description = "Količina CO2 u kg po ušteđenom kWh (prosek za Srbiju)" 
-            },
-            new() { 
-                Id = Guid.NewGuid(), 
-                Key = "SolarInsolationSerbia", 
-                Value = "1400", 
-                Type = "decimal", 
-                Description = "Prosečna godišnja insolacija u Srbiji (kWh/kWp)" 
-            },
-            new() { 
-                Id = Guid.NewGuid(), 
-                Key = "SolarPanelEfficiency", 
-                Value = "0.20", 
-                Type = "decimal", 
-                Description = "Efikasnost solarnih panela (podrazumevano 20%)" 
-            }
+            Decimal(SettingKeys.Co2FactorKgPerKwh, SettingKeys.DefaultCo2FactorKgPerKwh,
+                "CO2 emission factor of the Serbian grid in kg per kWh"),
+            Decimal(SettingKeys.GreenZoneLimitKwh, t.GreenZoneLimitKwh, "Upper limit of the green zone (kWh per month)"),
+            Decimal(SettingKeys.BlueZoneLimitKwh, t.BlueZoneLimitKwh, "Upper limit of the blue zone (kWh per month)"),
+            Decimal(SettingKeys.GreenHighRate, t.Green.HighRate, "Green zone, dual tariff, higher (day) rate in RSD/kWh"),
+            Decimal(SettingKeys.GreenLowRate, t.Green.LowRate, "Green zone, dual tariff, lower (night) rate in RSD/kWh"),
+            Decimal(SettingKeys.GreenSingleRate, t.Green.SingleRate, "Green zone, single tariff rate in RSD/kWh"),
+            Decimal(SettingKeys.BlueHighRate, t.Blue.HighRate, "Blue zone, dual tariff, higher (day) rate in RSD/kWh"),
+            Decimal(SettingKeys.BlueLowRate, t.Blue.LowRate, "Blue zone, dual tariff, lower (night) rate in RSD/kWh"),
+            Decimal(SettingKeys.BlueSingleRate, t.Blue.SingleRate, "Blue zone, single tariff rate in RSD/kWh"),
+            Decimal(SettingKeys.RedHighRate, t.Red.HighRate, "Red zone, dual tariff, higher (day) rate in RSD/kWh"),
+            Decimal(SettingKeys.RedLowRate, t.Red.LowRate, "Red zone, dual tariff, lower (night) rate in RSD/kWh"),
+            Decimal(SettingKeys.RedSingleRate, t.Red.SingleRate, "Red zone, single tariff rate in RSD/kWh"),
+            Decimal(SettingKeys.FixedChargePerKw, t.FixedChargePerKw, "Monthly charge per kW of approved power (RSD)"),
+            Decimal(SettingKeys.MeteringPointFeeRsd, t.MeteringPointFeeRsd, "Monthly metering point fee (RSD)")
         };
 
-        await context.SystemSettings.AddRangeAsync(settings);
+        var existing = await context.SystemSettings.ToListAsync();
+        var wantedKeys = wanted.Select(s => s.Key).ToHashSet();
+
+        context.SystemSettings.RemoveRange(existing.Where(s => !wantedKeys.Contains(s.Key)));
+        var existingKeys = existing.Select(s => s.Key).ToHashSet();
+        await context.SystemSettings.AddRangeAsync(wanted.Where(s => !existingKeys.Contains(s.Key)));
         await context.SaveChangesAsync();
+
+        static SystemSetting Decimal(string key, decimal value, string description) => new()
+        {
+            Key = key,
+            Value = value.ToString(CultureInfo.InvariantCulture),
+            Type = "decimal",
+            Description = description
+        };
     }
 
     private static async Task SeedReviewsAsync(AppDbContext context, UserManager<ApplicationUser> userManager)

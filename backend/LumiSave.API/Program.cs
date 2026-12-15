@@ -84,6 +84,10 @@ builder.Services.AddValidatorsFromAssembly(typeof(ApplicationAssemblyMarker).Ass
 builder.Services.AddScoped(typeof(IRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// Calculation parameters (EPS tariff, CO2 factor)
+builder.Services.AddScoped<ISystemSettingRepository, SystemSettingRepository>();
+builder.Services.AddScoped<ISystemSettingService, SystemSettingService>();
+
 // ─── 6. CORS for the separately hosted React client ───
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? ["http://localhost:5173"];
