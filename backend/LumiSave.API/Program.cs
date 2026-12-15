@@ -88,6 +88,11 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ISystemSettingRepository, SystemSettingRepository>();
 builder.Services.AddScoped<ISystemSettingService, SystemSettingService>();
 
+// Calculators (FR-01 to FR-03, FR-06)
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();
+builder.Services.AddScoped<ILedCalculatorService, LedCalculatorService>();
+
 // ─── 6. CORS for the separately hosted React client ───
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? ["http://localhost:5173"];
