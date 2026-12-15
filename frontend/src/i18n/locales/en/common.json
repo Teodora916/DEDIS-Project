@@ -46,5 +46,9 @@
     "title": "Coming soon",
     "text": "This part of LumiSave (calculators, shop, cart, orders) is planned for the next implementation phases.",
     "back": "Back to home"
+  },
+  "select": {
+    "placeholder": "Choose...",
+    "noOptions": "No options"
   }
 }

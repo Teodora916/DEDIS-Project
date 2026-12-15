@@ -65,9 +65,15 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
     try {
       const errorBody = await response.json();
-      // Parses backend ApiErrorResponse: { statusCode, message, errors[], timestamp }
+      // Domain errors: ApiErrorResponse { statusCode, message, errors[] }.
+      // Model validation (400): ProblemDetails { title, errors: { field: [messages] } }.
       errorMessage = errorBody?.message ?? errorBody?.title ?? errorMessage;
-      validationErrors = Array.isArray(errorBody?.errors) ? errorBody.errors : [];
+      const errors = errorBody?.errors;
+      validationErrors = Array.isArray(errors)
+        ? errors
+        : errors && typeof errors === 'object'
+          ? (Object.values(errors) as string[][]).flat()
+          : [];
     } catch {
       // JSON parse failed — keep default message
     }

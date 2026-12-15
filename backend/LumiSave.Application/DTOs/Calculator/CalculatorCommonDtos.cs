@@ -32,3 +32,23 @@ public class CalculatorSessionSummaryDto
     public decimal Co2ReductionKg { get; set; }
     public int? SmartHomeScore { get; set; }
 }
+
+/// <summary>The EPS price list and CO2 factor in force, shown next to the calculators.</summary>
+public class TariffInfoDto
+{
+    public decimal GreenZoneLimitKwh { get; set; }
+    public decimal BlueZoneLimitKwh { get; set; }
+    public ZoneRatesDto Green { get; set; } = new();
+    public ZoneRatesDto Blue { get; set; } = new();
+    public ZoneRatesDto Red { get; set; } = new();
+    public decimal FixedChargePerKw { get; set; }
+    public decimal MeteringPointFeeRsd { get; set; }
+    public decimal Co2FactorKgPerKwh { get; set; }
+}
+
+public class ZoneRatesDto
+{
+    public decimal HighRate { get; set; }
+    public decimal LowRate { get; set; }
+    public decimal SingleRate { get; set; }
+}

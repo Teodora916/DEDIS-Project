@@ -16,12 +16,22 @@ public class CalculatorController : ControllerBase
 {
     private readonly ILedCalculatorService _led;
     private readonly ISmartHomeCalculatorService _smartHome;
+    private readonly ISystemSettingService _settings;
 
-    public CalculatorController(ILedCalculatorService led, ISmartHomeCalculatorService smartHome)
+    public CalculatorController(
+        ILedCalculatorService led,
+        ISmartHomeCalculatorService smartHome,
+        ISystemSettingService settings)
     {
         _led = led;
         _smartHome = smartHome;
+        _settings = settings;
     }
+
+    /// <summary>The EPS price list and CO2 factor the calculators use (editable by the admin, FR-18).</summary>
+    [HttpGet("tariff")]
+    public async Task<ActionResult<TariffInfoDto>> GetTariff(CancellationToken ct)
+        => Ok(await _settings.GetTariffInfoAsync(ct));
 
     [HttpPost("led")]
     public async Task<ActionResult<LedCalculatorResultDto>> CalculateLed(

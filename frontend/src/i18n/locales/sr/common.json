@@ -46,5 +46,9 @@
     "title": "Uskoro",
     "text": "Ovaj deo LumiSave-a (kalkulatori, prodavnica, korpa, narudžbine) planiran je za naredne faze implementacije.",
     "back": "Nazad na početnu"
+  },
+  "select": {
+    "placeholder": "Izaberite...",
+    "noOptions": "Nema opcija"
   }
 }

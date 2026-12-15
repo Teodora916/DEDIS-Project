@@ -1,5 +1,6 @@
 using System.Globalization;
 using LumiSave.Application.Calculation;
+using LumiSave.Application.DTOs.Calculator;
 using LumiSave.Application.DTOs.Settings;
 using LumiSave.Application.Mappings;
 using LumiSave.Domain.Exceptions;
@@ -15,6 +16,9 @@ public interface ISystemSettingService
 
     /// <summary>The EPS price list currently stored in the settings (falls back to the defaults per value).</summary>
     Task<EpsTariff> GetEpsTariffAsync(CancellationToken ct = default);
+
+    /// <summary>Tariff and CO2 factor for display in the calculators.</summary>
+    Task<TariffInfoDto> GetTariffInfoAsync(CancellationToken ct = default);
 }
 
 public class SystemSettingService : ISystemSettingService
@@ -83,6 +87,23 @@ public class SystemSettingService : ISystemSettingService
                 Get(SettingKeys.RedSingleRate, d.Red.SingleRate)),
             Get(SettingKeys.FixedChargePerKw, d.FixedChargePerKw),
             Get(SettingKeys.MeteringPointFeeRsd, d.MeteringPointFeeRsd));
+    }
+
+    public async Task<TariffInfoDto> GetTariffInfoAsync(CancellationToken ct = default)
+    {
+        var t = await GetEpsTariffAsync(ct);
+        static ZoneRatesDto Rates(EpsZoneRates r) => new() { HighRate = r.HighRate, LowRate = r.LowRate, SingleRate = r.SingleRate };
+        return new TariffInfoDto
+        {
+            GreenZoneLimitKwh = t.GreenZoneLimitKwh,
+            BlueZoneLimitKwh = t.BlueZoneLimitKwh,
+            Green = Rates(t.Green),
+            Blue = Rates(t.Blue),
+            Red = Rates(t.Red),
+            FixedChargePerKw = t.FixedChargePerKw,
+            MeteringPointFeeRsd = t.MeteringPointFeeRsd,
+            Co2FactorKgPerKwh = await GetDecimalAsync(SettingKeys.Co2FactorKgPerKwh, SettingKeys.DefaultCo2FactorKgPerKwh, ct)
+        };
     }
 
     private static bool TryParseDecimal(string raw, out decimal value)
