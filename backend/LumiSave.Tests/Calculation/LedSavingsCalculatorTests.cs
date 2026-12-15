@@ -99,7 +99,7 @@ public class LedSavingsCalculatorTests
     [Fact]
     public void Ten_year_projection_starts_with_the_investment()
     {
-        var rows = LedSavingsCalculator.TenYearProjection(annualSavings: 1000m, investment: 1500m, annualCostWithout: 5000m);
+        var rows = SavingsMath.TenYearProjection(annualSavings: 1000m, investment: 1500m, annualCostWithout: 5000m);
 
         Assert.Equal(10, rows.Count);
         Assert.Equal(-500m, rows[0].CumulativeSavingsRsd);

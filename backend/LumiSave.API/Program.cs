@@ -92,6 +92,8 @@ builder.Services.AddScoped<ISystemSettingService, SystemSettingService>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();
 builder.Services.AddScoped<ILedCalculatorService, LedCalculatorService>();
+builder.Services.AddScoped<ISmartHomeCalculatorSessionRepository, SmartHomeCalculatorSessionRepository>();
+builder.Services.AddScoped<ISmartHomeCalculatorService, SmartHomeCalculatorService>();
 
 // ─── 6. CORS for the separately hosted React client ───
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()

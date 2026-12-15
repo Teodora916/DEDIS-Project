@@ -8,8 +8,6 @@ namespace LumiSave.Application.Calculation;
 /// </summary>
 public static class LedSavingsCalculator
 {
-    public const int NoPayback = 999;
-
     public static readonly string[] BulbTypes = ["Incandescent", "CFL", "Halogen", "T8Fluorescent", "MR16", "PAR"];
 
     // Old wattage → equivalent LED wattage, per bulb type (CALCULATION_RULES.md)
@@ -123,7 +121,7 @@ public static class LedSavingsCalculator
         foreach (var g in groups)
         {
             g.AnnualSavingsRsd = savingsKwh > 0 ? annualSavingsRsd * g.AnnualSavingsKwh / savingsKwh : 0m;
-            g.PaybackMonths = PaybackMonths(g.InvestmentRsd, g.AnnualSavingsRsd);
+            g.PaybackMonths = SavingsMath.PaybackMonths(g.InvestmentRsd, g.AnnualSavingsRsd);
             Round(g);
         }
 
@@ -136,7 +134,7 @@ public static class LedSavingsCalculator
             TotalAnnualSavingsRsd = R(annualSavingsRsd),
             TotalMonthlySavingsRsd = R(annualSavingsRsd / 12m),
             TotalInvestmentRsd = R(investmentTotal),
-            PaybackMonths = PaybackMonths(investmentTotal, annualSavingsRsd),
+            PaybackMonths = SavingsMath.PaybackMonths(investmentTotal, annualSavingsRsd),
             Co2ReductionKgPerYear = R(savingsKwh * co2FactorKgPerKwh),
             SavingsEfficiencyPercent = totalOldKwh > 0 ? R(savingsKwh / totalOldKwh * 100m) : 0m,
             Bill = new BillComparisonDto
@@ -148,30 +146,8 @@ public static class LedSavingsCalculator
                 ZoneBefore = ZoneLabel(tariff, before, input.ConsumptionZone),
                 ZoneAfter = ZoneLabel(tariff, after, input.ConsumptionZone)
             },
-            TenYearProjection = TenYearProjection(annualSavingsRsd, investmentTotal, billBefore * 12m)
+            TenYearProjection = SavingsMath.TenYearProjection(annualSavingsRsd, investmentTotal, billBefore * 12m)
         };
-    }
-
-    public static int PaybackMonths(decimal investment, decimal annualSavings)
-        => annualSavings > 0 ? (int)Math.Ceiling(investment / (annualSavings / 12m)) : NoPayback;
-
-    /// <summary>Cumulative cost with and without the upgrade over ten years; the investment is paid in year 0.</summary>
-    public static List<YearlyProjectionDto> TenYearProjection(decimal annualSavings, decimal investment, decimal annualCostWithout)
-    {
-        var rows = new List<YearlyProjectionDto>();
-        for (var year = 1; year <= 10; year++)
-        {
-            var without = annualCostWithout * year;
-            var with = investment + (annualCostWithout - annualSavings) * year;
-            rows.Add(new YearlyProjectionDto
-            {
-                Year = year,
-                CumulativeSavingsRsd = R(annualSavings * year - investment),
-                CumulativeCostWithout = R(without),
-                CumulativeCostWith = R(with)
-            });
-        }
-        return rows;
     }
 
     private static decimal AnnualKwh(int watts, int count, decimal hoursPerDay)
@@ -180,7 +156,7 @@ public static class LedSavingsCalculator
     private static string ZoneLabel(EpsTariff tariff, MonthlyConsumption c, string? forcedZone)
         => string.IsNullOrEmpty(forcedZone) ? EpsBillCalculator.ZoneOf(tariff, c.TotalKwh) : forcedZone;
 
-    private static decimal R(decimal v) => Math.Round(v, 2);
+    private static decimal R(decimal v) => SavingsMath.Round(v);
 
     private static void Round(LightingGroupResultDto g)
     {

@@ -13,11 +13,10 @@ public class SmartHomeCalculatorSessionConfiguration : IEntityTypeConfiguration<
         builder.Property(s => s.TotalAnnualSavingsKwh).HasColumnType("decimal(12,2)");
         builder.Property(s => s.TotalInvestmentRsd).HasColumnType("decimal(12,2)");
         builder.Property(s => s.Co2ReductionKg).HasColumnType("decimal(12,2)");
-        builder.Property(s => s.VampirePowerSavingsRsd).HasColumnType("decimal(12,2)");
+        builder.Property(s => s.StandbyCostRsd).HasColumnType("decimal(12,2)");
         builder.Property(s => s.SmartPlugSavingsRsd).HasColumnType("decimal(12,2)");
         builder.Property(s => s.ThermostatSavingsRsd).HasColumnType("decimal(12,2)");
         builder.Property(s => s.LightingAutomationSavingsRsd).HasColumnType("decimal(12,2)");
-        builder.Property(s => s.SolarSavingsRsd).HasColumnType("decimal(12,2)");
         builder.Property(s => s.InputJson).HasColumnType("jsonb");
         builder.Property(s => s.ResultJson).HasColumnType("jsonb");
 

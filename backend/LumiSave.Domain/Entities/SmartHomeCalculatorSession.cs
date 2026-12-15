@@ -13,11 +13,10 @@ public class SmartHomeCalculatorSession : BaseEntity
     public decimal Co2ReductionKg { get; set; }
 
     // Module breakdown
-    public decimal VampirePowerSavingsRsd { get; set; }
+    public decimal StandbyCostRsd { get; set; }          // what standby adds to the yearly bill
     public decimal SmartPlugSavingsRsd { get; set; }
     public decimal ThermostatSavingsRsd { get; set; }
     public decimal LightingAutomationSavingsRsd { get; set; }
-    public decimal SolarSavingsRsd { get; set; }
 
     // Navigation
     public ApplicationUser? User { get; set; }

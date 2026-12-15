@@ -15,10 +15,12 @@ namespace LumiSave.API.Controllers;
 public class CalculatorController : ControllerBase
 {
     private readonly ILedCalculatorService _led;
+    private readonly ISmartHomeCalculatorService _smartHome;
 
-    public CalculatorController(ILedCalculatorService led)
+    public CalculatorController(ILedCalculatorService led, ISmartHomeCalculatorService smartHome)
     {
         _led = led;
+        _smartHome = smartHome;
     }
 
     [HttpPost("led")]
@@ -47,6 +49,37 @@ public class CalculatorController : ControllerBase
     public async Task<IActionResult> DeleteLedSession(Guid id, CancellationToken ct)
     {
         await _led.DeleteSessionAsync(id, User.GetUserId(), ct);
+        return NoContent();
+    }
+
+    // ─── Smart home ───
+
+    [HttpPost("smarthome")]
+    public async Task<ActionResult<SmartHomeCalculatorResultDto>> CalculateSmartHome(
+        [FromBody] SmartHomeCalculatorInputDto dto, CancellationToken ct)
+        => Ok(await _smartHome.CalculateAsync(dto, ct));
+
+    [Authorize]
+    [HttpPost("sessions/smarthome")]
+    public async Task<ActionResult<SmartHomeCalculatorResultDto>> SaveSmartHome(
+        [FromBody] SmartHomeCalculatorInputDto dto, CancellationToken ct)
+        => Ok(await _smartHome.CalculateAndSaveAsync(dto, User.GetUserId(), ct));
+
+    [Authorize]
+    [HttpGet("sessions/smarthome")]
+    public async Task<ActionResult<IReadOnlyList<CalculatorSessionSummaryDto>>> GetSmartHomeSessions(CancellationToken ct)
+        => Ok(await _smartHome.GetUserSessionsAsync(User.GetUserId(), ct));
+
+    [Authorize]
+    [HttpGet("sessions/smarthome/{id:guid}")]
+    public async Task<ActionResult<SmartHomeCalculatorResultDto>> GetSmartHomeSession(Guid id, CancellationToken ct)
+        => Ok(await _smartHome.GetSessionAsync(id, User.GetUserId(), ct));
+
+    [Authorize]
+    [HttpDelete("sessions/smarthome/{id:guid}")]
+    public async Task<IActionResult> DeleteSmartHomeSession(Guid id, CancellationToken ct)
+    {
+        await _smartHome.DeleteSessionAsync(id, User.GetUserId(), ct);
         return NoContent();
     }
 }

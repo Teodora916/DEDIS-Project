@@ -82,3 +82,67 @@ public class BillingValidator<T> : AbstractValidator<T>
             .WithMessage($"ConsumptionZone must be empty or one of: {string.Join(", ", EpsZones.All)}.");
     }
 }
+
+// ─── Smart-home calculator ───
+
+public class SmartHomeCalculatorInputValidator : AbstractValidator<SmartHomeCalculatorInputDto>
+{
+    public SmartHomeCalculatorInputValidator()
+    {
+        RuleFor(x => x).SetValidator(new BillingValidator<SmartHomeCalculatorInputDto>(
+            x => x.TariffType, x => x.ApprovedPowerKw, x => x.CustomPricePerKwh, x => x.ConsumptionZone));
+
+        RuleFor(x => x.HouseholdMonthlyKwhHigh).InclusiveBetween(0m, 20000m).When(x => x.HouseholdMonthlyKwhHigh.HasValue);
+        RuleFor(x => x.HouseholdMonthlyKwhLow).InclusiveBetween(0m, 20000m).When(x => x.HouseholdMonthlyKwhLow.HasValue);
+
+        RuleFor(x => x)
+            .Must(x => x.Standby is { Devices.Count: > 0 } || x.Thermostat != null || x.LightingAutomation is { AutomationTypes.Count: > 0 })
+            .WithName("Modules")
+            .WithMessage("Fill in at least one module: standby devices, thermostat or lighting automation.");
+
+        When(x => x.Standby != null, () =>
+        {
+            RuleFor(x => x.Standby!.Devices)
+                .Must(d => d.Count <= LedCalculatorInputValidator.MaxGroups)
+                .WithMessage($"At most {LedCalculatorInputValidator.MaxGroups} devices are allowed.");
+            RuleForEach(x => x.Standby!.Devices).ChildRules(d =>
+            {
+                d.RuleFor(x => x.DeviceType)
+                    .Must(t => t == SmartHomeSavingsCalculator.Other || SmartHomeSavingsCalculator.StandbyProfiles.ContainsKey(t))
+                    .WithMessage("Unknown device type.");
+                d.RuleFor(x => x.CustomStandbyWatts).NotNull()
+                    .When(x => x.DeviceType == SmartHomeSavingsCalculator.Other)
+                    .WithMessage("Enter the standby power of the device.");
+                d.RuleFor(x => x.CustomStandbyWatts).InclusiveBetween(0m, 200m).When(x => x.CustomStandbyWatts.HasValue);
+                d.RuleFor(x => x.CustomName).MaximumLength(100);
+                d.RuleFor(x => x.Quantity).InclusiveBetween(1, 50);
+            });
+        });
+
+        When(x => x.SmartPlug != null, () =>
+        {
+            RuleFor(x => x.SmartPlug!.SmartPlugCount).InclusiveBetween(0, 100);
+            RuleFor(x => x.SmartPlug!.SmartPlugPriceRsd).InclusiveBetween(0m, 100_000m);
+        });
+
+        When(x => x.Thermostat != null, () =>
+        {
+            RuleFor(x => x.Thermostat!.HeatingType).Must(t => SmartHomeSavingsCalculator.HeatingTypes.Contains(t))
+                .WithMessage($"HeatingType must be one of: {string.Join(", ", SmartHomeSavingsCalculator.HeatingTypes)}.");
+            RuleFor(x => x.Thermostat!.CurrentThermostatType).Must(t => SmartHomeSavingsCalculator.ThermostatTypes.Contains(t))
+                .WithMessage($"CurrentThermostatType must be one of: {string.Join(", ", SmartHomeSavingsCalculator.ThermostatTypes)}.");
+            RuleFor(x => x.Thermostat!.MonthlyHeatingCostRsd).InclusiveBetween(0m, 1_000_000m);
+            RuleFor(x => x.Thermostat!.ZoneCount).InclusiveBetween(1, 20);
+            RuleFor(x => x.Thermostat!.SmartThermostatPriceRsd).InclusiveBetween(0m, 1_000_000m);
+        });
+
+        When(x => x.LightingAutomation != null, () =>
+        {
+            RuleFor(x => x.LightingAutomation!.MonthlyLightingKwh).InclusiveBetween(0m, 5000m);
+            RuleFor(x => x.LightingAutomation!.EquipmentCostRsd).InclusiveBetween(0m, 1_000_000m);
+            RuleForEach(x => x.LightingAutomation!.AutomationTypes)
+                .Must(t => SmartHomeSavingsCalculator.AutomationSavings.ContainsKey(t))
+                .WithMessage("Unknown automation type.");
+        });
+    }
+}
