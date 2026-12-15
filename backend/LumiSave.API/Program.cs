@@ -23,9 +23,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         npgsql => npgsql.MigrationsAssembly("LumiSave.Infrastructure")));
 
 // ─── 2. ASP.NET Core Identity ───
-// The default PasswordHasher (format v3) stores every password as
-// PBKDF2-HMAC-SHA512, 100,000 iterations, with a random 128-bit salt per user.
-// Salt, iteration count and hash are packed together in AspNetUsers.PasswordHash.
+// Passwords: PBKDF2-HMAC-SHA512 with a random 128-bit salt per user (Identity format v3).
+// 220,000 iterations = OWASP Password Storage Cheat Sheet minimum for PBKDF2-HMAC-SHA512.
+// Salt, iteration count and hash are packed together in AspNetUsers.PasswordHash; hashes
+// made with fewer iterations are upgraded automatically on the user's next login.
+builder.Services.Configure<PasswordHasherOptions>(o => o.IterationCount = 220_000);
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
         options.Password.RequireDigit = true;

@@ -23,15 +23,18 @@ public class AuthService : IAuthService
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IPasswordHasher<ApplicationUser> _passwordHasher;
     private readonly IConfiguration _config;
 
     public AuthService(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
+        IPasswordHasher<ApplicationUser> passwordHasher,
         IConfiguration config)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _passwordHasher = passwordHasher;
         _config = config;
     }
 
@@ -51,7 +54,12 @@ public class AuthService : IAuthService
             IsActive = true
         };
 
-        var result = await _userManager.CreateAsync(user, dto.Password);
+        // The raw password stops here: it is hashed with a fresh random salt
+        // (PBKDF2-HMAC-SHA512, iteration count from PasswordHasherOptions) and only the
+        // hash is handed to UserManager, the EF store and the database.
+        user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
+
+        var result = await _userManager.CreateAsync(user);
         if (!result.Succeeded)
             throw new Domain.Exceptions.ValidationException(
                 result.Errors.Select(e => e.Description));

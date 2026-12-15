@@ -23,6 +23,8 @@ const registerSchema = z.object({
   password: z
     .string()
     .min(8, v('passwordMin'))
+    .max(128, v('passwordMax'))
+    .regex(/[a-z]/, v('passwordLowercase'))
     .regex(/[A-Z]/, v('passwordUppercase'))
     .regex(/[0-9]/, v('passwordNumber'))
     .regex(/[^a-zA-Z0-9]/, v('passwordSpecial')),

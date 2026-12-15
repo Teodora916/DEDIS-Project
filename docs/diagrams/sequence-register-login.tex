@@ -1,45 +1,86 @@
-% Sequence diagram: registration and login (FR-05).
-% Usage in the report preamble: \usepackage{pgf-umlsd}
-% then \input{figures/sequence-register-login.tex} inside a figure environment.
-\begin{sequencediagram}
-  \tikzstyle{inststyle}+=[rounded corners=2pt, fill=gray!8]
-  \newthread{ui}{:React client}
-  \newinst[1.4]{ac}{:AuthController}
-  \newinst[1.4]{as}{:AuthService}
-  \newinst[1.4]{um}{:UserManager}
-  \newinst[1.4]{db}{:PostgreSQL}
-
-  \begin{sdblock}{Register}{POST /api/auth/register}
-    \begin{call}{ui}{register(dto)}{ac}{200 + tokens}
-      \begin{call}{ac}{RegisterAsync(dto)}{as}{AuthResponseDto}
-        \begin{call}{as}{FindByEmailAsync}{um}{null}
-          \begin{call}{um}{SELECT}{db}{}
-          \end{call}
-        \end{call}
-        \begin{call}{as}{CreateAsync}{um}{ok}
-          \begin{callself}{um}{salt + PBKDF2}{hash}
-          \end{callself}
-          \begin{call}{um}{INSERT user}{db}{}
-          \end{call}
-        \end{call}
-        \begin{callself}{as}{create JWT}{tokens}
-        \end{callself}
-      \end{call}
-    \end{call}
-  \end{sdblock}
-
-  \begin{sdblock}{Login}{POST /api/auth/login}
-    \begin{call}{ui}{login(dto)}{ac}{200 / 401}
-      \begin{call}{ac}{LoginAsync(dto)}{as}{AuthResponseDto}
-        \begin{call}{as}{CheckPassword}{um}{result}
-          \begin{call}{um}{SELECT user}{db}{hash}
-          \end{call}
-          \begin{callself}{um}{re-hash, compare}{}
-          \end{callself}
-        \end{call}
-        \begin{callself}{as}{create JWT}{tokens}
-        \end{callself}
-      \end{call}
-    \end{call}
-  \end{sdblock}
-\end{sequencediagram}
+% Sequence diagram: registration (FR-05). Plain TikZ, needs \usetikzlibrary{arrows.meta}.
+\begin{tikzpicture}[font=\footnotesize,
+    head/.style={draw, rounded corners=2pt, fill=gray!8, align=center, text width=24mm, minimum height=9mm, inner sep=2pt},
+    call/.style={-{Latex[length=2mm]}},
+    ret/.style={-{Straight Barb[length=1.8mm]}, dashed},
+    raw/.style={draw=red!70!black, thick}, rawt/.style={text=red!70!black},
+    hash/.style={draw=green!45!black, thick}, hasht/.style={text=green!35!black},
+    lab/.style={anchor=south west, align=left, inner sep=1pt, font=\footnotesize},
+    actbar/.style={draw, fill=white}]
+\node[head, anchor=south] at (0.0,0.3) {:RegisterPage\\[-1pt]\scriptsize client};
+\draw[densely dotted, gray] (0.0,0.3) -- (0.0,-22.81);
+\node[head, anchor=south] at (3.5,0.3) {:AuthController\\[-1pt]\scriptsize API layer};
+\draw[densely dotted, gray] (3.5,0.3) -- (3.5,-22.81);
+\node[head, anchor=south] at (7.0,0.3) {:AuthService\\[-1pt]\scriptsize Application layer};
+\draw[densely dotted, gray] (7.0,0.3) -- (7.0,-22.81);
+\node[head, anchor=south] at (10.3,0.3) {:PasswordHasher\\[-1pt]\scriptsize Identity};
+\draw[densely dotted, gray] (10.3,0.3) -- (10.3,-22.81);
+\node[head, anchor=south] at (13.5,0.3) {:UserManager\\[-1pt]\scriptsize Identity + EF};
+\draw[densely dotted, gray] (13.5,0.3) -- (13.5,-22.81);
+\node[head, anchor=south] at (16.7,0.3) {:PostgreSQL\\[-1pt]\scriptsize database};
+\draw[densely dotted, gray] (16.7,0.3) -- (16.7,-22.81);
+\draw[actbar] (-0.08,-0.10) rectangle (0.08,-22.41);
+\draw[actbar] (3.42,-2.09) rectangle (3.58,-21.14);
+\draw[actbar] (6.92,-4.18) rectangle (7.08,-19.71);
+\draw[actbar] (13.42,-4.89) rectangle (13.58,-7.38);
+\draw[actbar] (13.42,-14.43) rectangle (13.58,-15.39);
+\draw[actbar] (13.42,-15.85) rectangle (13.58,-16.81);
+\draw[actbar] (13.42,-18.29) rectangle (13.58,-19.25);
+\draw[actbar] (10.22,-11.63) rectangle (10.38,-13.72);
+\draw (-0.9,-7.83) rectangle (18.0,-22.51);
+\node[draw, fill=white, anchor=north west, inner sep=2pt, font=\footnotesize\bfseries] at (-0.9,-7.83) {alt};
+\node[anchor=north west, font=\footnotesize] at (0.25,-7.86) {[email exists]};
+\draw[dashed] (-0.9,-10.72) -- (18.0,-10.72);
+\node[anchor=north west, font=\footnotesize] at (0.25,-10.75) {[else]};
+\draw[call] (0.1,-0.35) -- ++(0.55,0) -- ++(0,-0.3) -- ++(-0.55,0);
+\node[lab,anchor=north west] at (0.75,-0.23) {validate form (Zod)};
+\draw[call,raw] (0.0,-2.09) -- (3.5,-2.09);
+\node[lab,rawt] at (0.2,-2.05) {\textbf{POST /api/auth/register}\\\{firstName, lastName, email,\\\ password, confirmPassword\}};
+\draw[call] (3.6,-2.44) -- ++(0.55,0) -- ++(0,-0.3) -- ++(-0.55,0);
+\node[lab,anchor=north west] at (4.25,-2.32) {validate body\\(FluentValidation)};
+\draw[call,raw] (3.5,-4.18) -- (7.0,-4.18);
+\node[lab,rawt] at (3.7,-4.14) {RegisterAsync(firstName, lastName,\\email, password)};
+\draw[call] (7.0,-4.89) -- (13.5,-4.89);
+\node[lab] at (7.2,-4.85) {FindByEmailAsync(email)};
+\draw[call] (13.5,-5.96) -- (16.7,-5.96);
+\node[lab] at (13.7,-5.92) {SELECT user\\by NormalizedEmail};
+\draw[ret] (16.7,-6.67) -- (13.5,-6.67);
+\node[lab] at (13.7,-6.63) {row or none};
+\draw[ret] (13.5,-7.38) -- (7.0,-7.38);
+\node[lab] at (7.2,-7.34) {user or null};
+\draw[ret] (7.0,-8.74) -- (3.5,-8.74);
+\node[lab] at (3.7,-8.70) {throw ConflictException};
+\draw[ret] (3.5,-9.81) -- (0.0,-9.81);
+\node[lab] at (0.2,-9.77) {\textbf{409 Conflict}\\\{statusCode, message\}};
+\draw[call] (0.1,-10.16) -- ++(0.55,0) -- ++(0,-0.3) -- ++(-0.55,0);
+\node[lab,anchor=north west] at (0.75,-10.04) {show the error};
+\draw[call,raw] (7.0,-11.63) -- (10.3,-11.63);
+\node[lab,rawt] at (7.2,-11.59) {HashPassword(user, password)};
+\draw[call] (10.4,-11.98) -- ++(0.55,0) -- ++(0,-0.3) -- ++(-0.55,0);
+\node[lab,anchor=north west] at (11.05,-11.86) {random 16-byte salt;\\PBKDF2-HMAC-SHA512,\\220\,000 iterations};
+\draw[ret,hash] (10.3,-13.72) -- (7.0,-13.72);
+\node[lab,hasht] at (7.2,-13.68) {passwordHash};
+\draw[call,hash] (7.0,-14.43) -- (13.5,-14.43);
+\node[lab,hasht] at (7.2,-14.39) {CreateAsync(user with passwordHash)};
+\draw[call,hash] (13.5,-15.14) -- (16.7,-15.14);
+\node[lab,hasht] at (13.7,-15.10) {INSERT AspNetUsers};
+\draw[call] (7.0,-15.85) -- (13.5,-15.85);
+\node[lab] at (7.2,-15.81) {AddToRoleAsync(user, "CUSTOMER")};
+\draw[call] (13.5,-16.56) -- (16.7,-16.56);
+\node[lab] at (13.7,-16.52) {INSERT AspNetUserRoles};
+\draw[call] (7.1,-16.91) -- ++(0.55,0) -- ++(0,-0.3) -- ++(-0.55,0);
+\node[lab,anchor=north west] at (7.75,-16.79) {create JWT and\\refresh token};
+\draw[call] (7.0,-18.29) -- (13.5,-18.29);
+\node[lab] at (7.2,-18.25) {UpdateAsync(user) \enspace (refresh-token hash)};
+\draw[call] (13.5,-19.00) -- (16.7,-19.00);
+\node[lab] at (13.7,-18.96) {UPDATE AspNetUsers};
+\draw[ret] (7.0,-19.71) -- (3.5,-19.71);
+\node[lab] at (3.7,-19.67) {AuthResponseDto};
+\draw[ret] (3.5,-21.14) -- (0.0,-21.14);
+\node[lab] at (0.2,-21.10) {\textbf{200 OK}\\\{accessToken, refreshToken,\\\ expiresAt, user\}};
+\draw[call] (0.1,-21.49) -- ++(0.55,0) -- ++(0,-0.3) -- ++(-0.55,0);
+\node[lab,anchor=north west] at (0.75,-21.37) {store tokens,\\open home page};
+\draw[call,raw] (-0.6,-23.21) -- ++(1,0) node[right, font=\scriptsize] {raw password};
+\draw[call,hash] (6.4,-23.21) -- ++(1,0) node[right, font=\scriptsize] {password hash only};
+\draw[ret] (12.9,-23.21) -- ++(1,0) node[right, font=\scriptsize] {return};
+\end{tikzpicture}

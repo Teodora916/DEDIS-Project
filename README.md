@@ -40,7 +40,7 @@ Without Docker: start PostgreSQL, then `dotnet run --project backend/LumiSave.AP
 | `POST /api/auth/logout` | Revoke the refresh token (requires JWT) |
 | `GET /api/auth/me` | Identity carried by the access token (requires JWT) |
 
-Passwords are hashed by ASP.NET Core Identity: PBKDF2-HMAC-SHA512, 100,000 iterations,
+Passwords are hashed in `AuthService` with ASP.NET Core Identity's hasher: PBKDF2-HMAC-SHA512, 220,000 iterations (OWASP),
 random 128-bit salt per user, stored together in `AspNetUsers.PasswordHash`.
 Development admin account (seeded): `admin@lumisave.rs` / `Admin123!`.
 
@@ -66,7 +66,7 @@ Running the API outside Docker needs a JWT key:
 ## Documentation
 
 * [Architecture](docs/architecture.md)
-* [Sequence diagram: registration and login](docs/sequence-register-login.md)
+* [Sequence diagram: registration](docs/sequence-register-login.md)
 * [Design patterns](docs/design-patterns.md)
 
 ## Repository layout
