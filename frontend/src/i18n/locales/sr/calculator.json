@@ -69,5 +69,35 @@
     "pdfError": "PDF nije mogao da se napravi.",
     "emptyTitle": "Unesite podatke",
     "emptyText": "Popunite formu i pritisnite izračunaj da vidite uštedu, period povrata i odgovarajuće proizvode."
+  },
+  "bulbTypes": {
+    "Incandescent": "Klasična (volfram)",
+    "CFL": "Štedljiva (CFL)",
+    "Halogen": "Halogena",
+    "T8Fluorescent": "Fluorescentna cev (T8)",
+    "MR16": "MR16 spot",
+    "PAR": "PAR reflektor"
+  },
+  "led": {
+    "title": "LED kalkulator uštede",
+    "subtitle": "Proverite koliko štedite na EPS računu prelaskom na LED rasvetu.",
+    "lighting": "Vaše trenutno osvetljenje",
+    "addRoom": "Dodaj prostoriju",
+    "remove": "Ukloni prostoriju",
+    "roomName": "Prostorija ili grupa",
+    "roomFallback": "Prostorija {{n}}",
+    "bulbType": "Tip sijalice",
+    "wattage": "Snaga jedne sijalice (W)",
+    "bulbCount": "Broj sijalica",
+    "hours": "Korišćenje dnevno",
+    "hoursDay": "Korišćenje dnevno u višoj tarifi (dan)",
+    "hoursNight": "Korišćenje dnevno u nižoj tarifi (noć)",
+    "ledPrice": "Cena jedne LED sijalice (RSD, opciono)",
+    "ledPriceHint": "Ostavite prazno za našu prosečnu cenu",
+    "empty": "Još nema prostorija. Dodajte prvu.",
+    "perRoom": "Ušteda po prostorijama",
+    "groupLine": "{{count}} × {{old}} W → {{led}} W LED",
+    "perYear": "{{amount}} godišnje",
+    "lessPower": "{{value}} % manja snaga"
   }
 }

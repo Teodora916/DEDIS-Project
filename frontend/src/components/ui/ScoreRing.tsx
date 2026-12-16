@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { gradeOf } from '@/components/calculator/calculatorHelpers';
 
 interface ScoreRingProps {
   score: number;
@@ -18,28 +19,18 @@ const STYLES: Record<string, { color: string; glow: string }> = {
   F: { color: 'text-red-500', glow: 'rgba(239, 68, 68, 0.4)' },
 };
 
-export function gradeOf(score: number): string {
-  if (score >= 90) return 'A';
-  if (score >= 75) return 'B';
-  if (score >= 60) return 'C';
-  if (score >= 40) return 'D';
-  return 'F';
-}
-
 /** Animated circular score (0–100) with its grade. */
 export const ScoreRing: React.FC<ScoreRingProps> = ({ score, grade, size = 120, animated = true, className }) => {
-  const [current, setCurrent] = useState(animated ? 0 : score);
+  const [animatedValue, setAnimatedValue] = useState(0);
+  const current = animated ? animatedValue : score;
 
   useEffect(() => {
-    if (!animated) {
-      setCurrent(score);
-      return;
-    }
+    if (!animated) return;
     let frame = 0;
     const start = performance.now();
     const tick = (time: number) => {
       const progress = Math.min((time - start) / 1000, 1);
-      setCurrent(Math.round(score * (1 - Math.pow(1 - progress, 3))));
+      setAnimatedValue(Math.round(score * (1 - Math.pow(1 - progress, 3))));
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);

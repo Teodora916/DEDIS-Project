@@ -69,5 +69,35 @@
     "pdfError": "The PDF could not be created.",
     "emptyTitle": "Enter your data",
     "emptyText": "Fill in the form and press calculate to see your saving, the payback period and matching products."
+  },
+  "bulbTypes": {
+    "Incandescent": "Incandescent (classic)",
+    "CFL": "Compact fluorescent (CFL)",
+    "Halogen": "Halogen",
+    "T8Fluorescent": "Fluorescent tube (T8)",
+    "MR16": "MR16 spot",
+    "PAR": "PAR reflector"
+  },
+  "led": {
+    "title": "LED savings calculator",
+    "subtitle": "See how much you save on your EPS bill by switching to LED lighting.",
+    "lighting": "Your current lighting",
+    "addRoom": "Add room",
+    "remove": "Remove room",
+    "roomName": "Room or group",
+    "roomFallback": "Room {{n}}",
+    "bulbType": "Bulb type",
+    "wattage": "Power of one bulb (W)",
+    "bulbCount": "Number of bulbs",
+    "hours": "Use per day",
+    "hoursDay": "Use per day at the higher rate (day)",
+    "hoursNight": "Use per day at the lower rate (night)",
+    "ledPrice": "Price of one LED bulb (RSD, optional)",
+    "ledPriceHint": "Leave empty to use our average price",
+    "empty": "No rooms yet. Add the first one.",
+    "perRoom": "Saving per room",
+    "groupLine": "{{count}} × {{old}} W → {{led}} W LED",
+    "perYear": "{{amount}} a year",
+    "lessPower": "{{value}} % less power"
   }
 }

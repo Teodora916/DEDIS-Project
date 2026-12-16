@@ -6,10 +6,10 @@ import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { AccountPage } from '../pages/AccountPage';
 import { ComingSoonPage } from '../pages/ComingSoonPage';
+import { LEDCalculatorPage } from '../pages/calculator/LEDCalculatorPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
-// Sprint 1: landing, authentication and a protected account page.
-// Calculator, shop, cart, orders and admin routes are added in the next phases.
+// Routes are added phase by phase; anything not ported yet falls through to ComingSoonPage.
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -17,6 +17,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <LandingPage /> },
       { path: 'about', element: <AboutPage /> },
+      { path: 'calculator/led', element: <LEDCalculatorPage /> },
       {
         path: 'account',
         element: (

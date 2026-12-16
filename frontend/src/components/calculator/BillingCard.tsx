@@ -1,10 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Zap } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/Select';
-import { calculatorApi, type ConsumptionZone, type TariffType } from '@/api/calculator';
+import type { ConsumptionZone, TariffType } from '@/api/calculator';
+import { useTariff } from './calculatorHelpers';
 import { useCalculatorStore } from '@/stores/calculatorStore';
 import { cn, formatNumber } from '@/lib/utils';
 
@@ -13,11 +13,6 @@ const ZONE_STYLES: Record<ConsumptionZone, string> = {
   Blue: 'bg-blue-500 border-blue-600',
   Red: 'bg-red-500 border-red-600',
 };
-
-/** Current EPS price list, editable by the admin (FR-18); cached for the session. */
-export function useTariff() {
-  return useQuery({ queryKey: ['calculator', 'tariff'], queryFn: calculatorApi.getTariff, staleTime: 10 * 60 * 1000 });
-}
 
 /** Parses an optional number field: empty means "not given". */
 const optionalNumber = (raw: string) => (raw.trim() === '' ? null : Number(raw));
