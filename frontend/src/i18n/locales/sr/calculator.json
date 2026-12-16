@@ -99,5 +99,89 @@
     "groupLine": "{{count}} × {{old}} W → {{led}} W LED",
     "perYear": "{{amount}} godišnje",
     "lessPower": "{{value}} % manja snaga"
+  },
+  "deviceTypes": {
+    "Television": "TV",
+    "DesktopComputer": "Računar",
+    "Monitor": "Monitor",
+    "CableBoxDVR": "Kablovski / IPTV uređaj",
+    "Microwave": "Mikrotalasna",
+    "CoffeeMaker": "Aparat za kafu",
+    "MobileCharger": "Punjač telefona",
+    "WifiRouter": "Wi-Fi ruter",
+    "HomeTheater": "Kućni bioskop",
+    "Printer": "Štampač",
+    "AirConditioner": "Klima uređaj",
+    "WashingMachine": "Veš mašina",
+    "Dishwasher": "Mašina za sudove",
+    "SmartOven": "Rerna",
+    "Other": "Drugi uređaj"
+  },
+  "automationTypes": {
+    "MotionSensor": "Senzori pokreta",
+    "Schedule": "Rasporedi",
+    "DaylightHarvesting": "Senzori dnevne svetlosti",
+    "Geofencing": "Geofencing",
+    "SceneControl": "Scene i dimovanje"
+  },
+  "heatingTypes": {
+    "HeatPump": "Toplotna pumpa",
+    "Gas": "Gas",
+    "Electric": "Električno grejanje",
+    "District": "Daljinsko grejanje"
+  },
+  "thermostatTypes": {
+    "Mechanical": "Mehanički",
+    "Digital": "Digitalni",
+    "Smart": "Pametni"
+  },
+  "insights": {
+    "LED_DONE": "Već koristite LED rasvetu, odličan početak.",
+    "HIGH_STANDBY_COST": "Uređaji u stanju pripravnosti koštaju vas {{amount}} godišnje.",
+    "THERMOSTAT_UPGRADE": "Pametni termostat bi uštedeo {{amount}} godišnje na grejanju.",
+    "START_WITH_SMART_PLUGS": "Ima dosta prostora za uštedu: pametne utičnice su najjeftiniji početak."
+  },
+  "smartHome": {
+    "title": "Smart Home kalkulator uštede",
+    "subtitle": "Stanje pripravnosti, automatska rasveta i grejanje: pogledajte koliko štedi pametan dom i dobijte svoj Smart Home Score.",
+    "hasLed": "Moj dom već koristi LED rasvetu",
+    "needModule": "Popunite bar jedan deo: uređaje u pripravnosti, termostat ili automatsku rasvetu.",
+    "standby": {
+      "title": "Uređaji u stanju pripravnosti",
+      "description": "Uređaji koji troše struju i kad su ugašeni. Unesite koliko kojih imate.",
+      "otherName": "Naziv uređaja",
+      "otherWatts": "Snaga u pripravnosti (W)",
+      "addOther": "Dodaj drugi uređaj",
+      "removeOther": "Ukloni",
+      "cost": "{{amount}} godišnje"
+    },
+    "plugs": {
+      "title": "Pametne utičnice",
+      "description": "Izaberite uređaje koje će pametna utičnica potpuno isključiti.",
+      "needDevices": "Prvo dodajte uređaje u pripravnosti.",
+      "count_one": "{{count}} pametna utičnica",
+      "count_few": "{{count}} pametne utičnice",
+      "count_other": "{{count}} pametnih utičnica",
+      "price": "Cena jedne utičnice (RSD)"
+    },
+    "thermostat": {
+      "title": "Grejanje i termostat",
+      "description": "Pametni termostat greje samo kad i gde je potrebno.",
+      "heating": "Grejanje",
+      "current": "Trenutni termostat",
+      "monthlyCost": "Mesečni trošak grejanja u sezoni (RSD)",
+      "zones": "Zone grejanja",
+      "price": "Cena pametnog termostata po zoni (RSD)"
+    },
+    "automation": {
+      "title": "Automatska rasveta",
+      "description": "Senzori, rasporedi i scene gase svetla kad nikome ne trebaju.",
+      "monthlyKwh": "Mesečna potrošnja na rasvetu (kWh)",
+      "fromLed": "Predlog iz vašeg LED proračuna.",
+      "equipment": "Cena opreme (RSD)"
+    },
+    "score": "Smart Home Score",
+    "breakdown": "Ušteda po delovima",
+    "kwhYear": "{{kwh}} kWh godišnje"
   }
 }

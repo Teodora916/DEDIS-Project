@@ -7,6 +7,7 @@ import { RegisterPage } from '../pages/auth/RegisterPage';
 import { AccountPage } from '../pages/AccountPage';
 import { ComingSoonPage } from '../pages/ComingSoonPage';
 import { LEDCalculatorPage } from '../pages/calculator/LEDCalculatorPage';
+import { SmartHomeCalculatorPage } from '../pages/calculator/SmartHomeCalculatorPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 // Routes are added phase by phase; anything not ported yet falls through to ComingSoonPage.
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
       { index: true, element: <LandingPage /> },
       { path: 'about', element: <AboutPage /> },
       { path: 'calculator/led', element: <LEDCalculatorPage /> },
+      { path: 'calculator/smarthome', element: <SmartHomeCalculatorPage /> },
       {
         path: 'account',
         element: (

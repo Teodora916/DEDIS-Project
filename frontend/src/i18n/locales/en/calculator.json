@@ -99,5 +99,89 @@
     "groupLine": "{{count}} × {{old}} W → {{led}} W LED",
     "perYear": "{{amount}} a year",
     "lessPower": "{{value}} % less power"
+  },
+  "deviceTypes": {
+    "Television": "TV",
+    "DesktopComputer": "Desktop computer",
+    "Monitor": "Monitor",
+    "CableBoxDVR": "Cable / IPTV box",
+    "Microwave": "Microwave",
+    "CoffeeMaker": "Coffee maker",
+    "MobileCharger": "Phone charger",
+    "WifiRouter": "Wi-Fi router",
+    "HomeTheater": "Home theatre",
+    "Printer": "Printer",
+    "AirConditioner": "Air conditioner",
+    "WashingMachine": "Washing machine",
+    "Dishwasher": "Dishwasher",
+    "SmartOven": "Oven",
+    "Other": "Other device"
+  },
+  "automationTypes": {
+    "MotionSensor": "Motion sensors",
+    "Schedule": "Schedules",
+    "DaylightHarvesting": "Daylight sensors",
+    "Geofencing": "Geofencing",
+    "SceneControl": "Scenes and dimming"
+  },
+  "heatingTypes": {
+    "HeatPump": "Heat pump",
+    "Gas": "Gas",
+    "Electric": "Electric heating",
+    "District": "District heating"
+  },
+  "thermostatTypes": {
+    "Mechanical": "Mechanical",
+    "Digital": "Digital",
+    "Smart": "Smart"
+  },
+  "insights": {
+    "LED_DONE": "You already use LED lighting, a great start.",
+    "HIGH_STANDBY_COST": "Devices on standby cost you {{amount}} a year.",
+    "THERMOSTAT_UPGRADE": "A smart thermostat would save {{amount}} a year on heating.",
+    "START_WITH_SMART_PLUGS": "There is a lot to gain: smart plugs are the cheapest place to start."
+  },
+  "smartHome": {
+    "title": "Smart-home savings calculator",
+    "subtitle": "Standby power, lighting automation and heating: see what a smart home saves and get your Smart Home Score.",
+    "hasLed": "My home already uses LED lighting",
+    "needModule": "Fill in at least one section: standby devices, thermostat or lighting automation.",
+    "standby": {
+      "title": "Devices on standby",
+      "description": "Devices that use power even when switched off. Count how many of each you have.",
+      "otherName": "Device name",
+      "otherWatts": "Standby power (W)",
+      "addOther": "Add another device",
+      "removeOther": "Remove",
+      "cost": "{{amount}} a year"
+    },
+    "plugs": {
+      "title": "Smart plugs",
+      "description": "Choose the devices a smart plug will switch off completely.",
+      "needDevices": "Add devices on standby first.",
+      "count_one": "{{count}} smart plug",
+      "count_few": "{{count}} smart plugs",
+      "count_other": "{{count}} smart plugs",
+      "price": "Price of one plug (RSD)"
+    },
+    "thermostat": {
+      "title": "Heating and thermostat",
+      "description": "A smart thermostat heats only when and where it is needed.",
+      "heating": "Heating",
+      "current": "Current thermostat",
+      "monthlyCost": "Heating cost per month in the season (RSD)",
+      "zones": "Heating zones",
+      "price": "Smart thermostat price per zone (RSD)"
+    },
+    "automation": {
+      "title": "Lighting automation",
+      "description": "Sensors, schedules and scenes switch lights off when nobody needs them.",
+      "monthlyKwh": "Lighting consumption per month (kWh)",
+      "fromLed": "Suggested from your LED calculation.",
+      "equipment": "Equipment cost (RSD)"
+    },
+    "score": "Smart Home Score",
+    "breakdown": "Savings by section",
+    "kwhYear": "{{kwh}} kWh a year"
   }
 }

@@ -105,13 +105,13 @@ export const Navbar: React.FC = () => {
                       >
                         {t('nav.ledCalculator')}
                       </Link>
-                      {/* <Link
+                      <Link
                         to="/calculator/smarthome"
                         className="block px-4 py-2.5 hover:bg-surface-subtle transition-colors text-sm"
                         onClick={() => setIsCalcDropdownOpen(false)}
                       >
-                        Smart Home Kalkulator
-                      </Link> */}
+                        {t('nav.smartHomeCalculator')}
+                      </Link>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -314,9 +314,9 @@ export const Navbar: React.FC = () => {
                   <Link to="/calculator/led" className="block px-3 py-2.5 rounded-xl text-text-primary text-sm hover:bg-surface-subtle transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
                     {t('nav.ledCalculator')}
                   </Link>
-                  {/* <Link to="/calculator/smarthome" className="block px-3 py-2.5 rounded-xl text-text-primary text-sm hover:bg-surface-subtle transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
-                    Smart Home Kalkulator
-                  </Link> */}
+                  <Link to="/calculator/smarthome" className="block px-3 py-2.5 rounded-xl text-text-primary text-sm hover:bg-surface-subtle transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
+                    {t('nav.smartHomeCalculator')}
+                  </Link>
                 </div>
 
                 {isAuthenticated && (
