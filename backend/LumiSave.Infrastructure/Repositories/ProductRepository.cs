@@ -13,6 +13,70 @@ public class ProductRepository : GenericRepository<Product>, IProductRepository
     private IQueryable<Product> WithListData()
         => _dbSet.AsNoTracking().Include(p => p.Category).Include(p => p.Reviews).AsSplitQuery();
 
+    public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(
+        ProductQuery q, CancellationToken ct = default)
+    {
+        var query = _dbSet.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(q.Search))
+        {
+            var pattern = $"%{EscapeLike(q.Search.Trim())}%";
+            query = query.Where(p =>
+                EF.Functions.ILike(p.Name, pattern, "\\") ||
+                EF.Functions.ILike(p.Description, pattern, "\\") ||
+                EF.Functions.ILike(p.SKU, pattern, "\\") ||
+                (p.Brand != null && EF.Functions.ILike(p.Brand, pattern, "\\")));
+        }
+        if (!string.IsNullOrWhiteSpace(q.CategorySlug))
+            query = query.Where(p => p.Category.Slug == q.CategorySlug);
+        if (q.MinPrice.HasValue)
+            query = query.Where(p => p.Price >= q.MinPrice.Value);
+        if (q.MaxPrice.HasValue)
+            query = query.Where(p => p.Price <= q.MaxPrice.Value);
+        if (q.IsSmartDevice.HasValue)
+            query = query.Where(p => p.IsSmartDevice == q.IsSmartDevice.Value);
+        if (!string.IsNullOrWhiteSpace(q.SmartProtocol))
+            query = query.Where(p => p.SmartProtocol == q.SmartProtocol);
+        if (!string.IsNullOrWhiteSpace(q.BulbType))
+            query = query.Where(p => p.BulbType == q.BulbType);
+        if (q.InStockOnly)
+            query = query.Where(p => p.StockQuantity > 0);
+
+        var total = await query.CountAsync(ct);
+
+        query = q.Sort switch
+        {
+            ProductSort.PriceAsc => query.OrderBy(p => p.Price).ThenBy(p => p.Name),
+            ProductSort.PriceDesc => query.OrderByDescending(p => p.Price).ThenBy(p => p.Name),
+            ProductSort.Name => query.OrderBy(p => p.Name),
+            ProductSort.Newest => query.OrderByDescending(p => p.CreatedAt).ThenBy(p => p.Name),
+            ProductSort.Rating => query
+                .OrderByDescending(p => p.Reviews.Average(r => (double?)r.Rating) ?? 0)
+                .ThenByDescending(p => p.Reviews.Count)
+                .ThenBy(p => p.Name),
+            _ => query.OrderByDescending(p => p.IsFeatured).ThenByDescending(p => p.CreatedAt).ThenBy(p => p.Name)
+        };
+
+        var items = await query
+            .Include(p => p.Category)
+            .Include(p => p.Reviews)
+            .AsSplitQuery()
+            .Skip((q.Page - 1) * q.PageSize)
+            .Take(q.PageSize)
+            .ToListAsync(ct);
+        return (items, total);
+    }
+
+    public async Task<Product?> GetDetailsByIdAsync(Guid id, CancellationToken ct = default)
+        => await WithListData().FirstOrDefaultAsync(p => p.Id == id, ct);
+
+    public async Task<Product?> GetDetailsBySlugAsync(string slug, CancellationToken ct = default)
+        => await WithListData().FirstOrDefaultAsync(p => p.Slug == slug, ct);
+
+    /// <summary>Makes user input literal inside an ILIKE pattern (escape character: backslash).</summary>
+    private static string EscapeLike(string value)
+        => value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
     public async Task<IReadOnlyList<Product>> GetLedReplacementsAsync(
         string bulbType, int wattageOld, int take, CancellationToken ct = default)
         => await WithListData()

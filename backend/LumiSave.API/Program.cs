@@ -88,8 +88,13 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ISystemSettingRepository, SystemSettingRepository>();
 builder.Services.AddScoped<ISystemSettingService, SystemSettingService>();
 
-// Calculators (FR-01 to FR-03, FR-06)
+// Catalogue (FR-08)
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+// Calculators (FR-01 to FR-03, FR-06)
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();
 builder.Services.AddScoped<ILedCalculatorService, LedCalculatorService>();
 builder.Services.AddScoped<ISmartHomeCalculatorSessionRepository, SmartHomeCalculatorSessionRepository>();
