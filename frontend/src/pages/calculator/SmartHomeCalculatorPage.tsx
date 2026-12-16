@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Info, Lightbulb, Minus, Plug, Plus, Thermometer, Zap } from 'lucide-react';
@@ -14,9 +15,11 @@ import {
   ProjectionChart,
   RecommendedProducts,
   ResultKpis,
+  ResultActions,
   ResultPlaceholder,
 } from '@/components/calculator/ResultParts';
-import { toSmartHomeInput, usePaybackLabel } from '@/components/calculator/calculatorHelpers';
+import { SESSIONS_KEY, toSmartHomeInput, usePaybackLabel, usePdfExport } from '@/components/calculator/calculatorHelpers';
+import { SmartHomeCalculationReport } from '@/components/calculator/CalculationReport';
 import {
   AUTOMATION_TYPES,
   HEATING_TYPES,
@@ -81,6 +84,17 @@ export function SmartHomeCalculatorPage() {
   const suggestedLightingKwh = ledResult ? Math.round(ledResult.totalLedAnnualKwh / 12) : 30;
 
   const calculate = useMutation({ mutationFn: calculatorApi.calculateSmartHome, onSuccess: setSmartHomeResult });
+  const queryClient = useQueryClient();
+  const save = useMutation({
+    mutationFn: calculatorApi.saveSmartHome,
+    onSuccess: (result) => {
+      setSmartHomeResult(result);
+      toast.success(t('results.saved'));
+      queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });
+    },
+    onError: (err) => toast.error(err.message),
+  });
+  const { reportRef, exporting, exportPdf } = usePdfExport(t('report.fileSmartHome'));
   const hasModule = devices.length > 0 || thermostat !== null || (automation?.automationTypes.length ?? 0) > 0;
   const r = smartHomeResult;
 
@@ -361,6 +375,14 @@ export function SmartHomeCalculatorPage() {
               <ResultPlaceholder loading={calculate.isPending} />
             ) : (
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col gap-6">
+                <ResultActions
+                  savedAt={r.savedAt}
+                  onSave={() => save.mutate(toSmartHomeInput(billing, smartHome))}
+                  saving={save.isPending}
+                  onExportPdf={exportPdf}
+                  exporting={exporting}
+                />
+
                 <Card>
                   <CardContent className="p-6 flex flex-col sm:flex-row items-center gap-6">
                     <ScoreRing score={r.smartHomeScore} grade={r.scoreGrade} size={130} />
@@ -431,6 +453,8 @@ export function SmartHomeCalculatorPage() {
           </div>
         </div>
       </div>
+
+      {exporting && r && <SmartHomeCalculationReport ref={reportRef} result={r} billing={billing} />}
     </div>
   );
 }

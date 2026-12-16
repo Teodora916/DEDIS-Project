@@ -14,7 +14,7 @@ public interface ISmartHomeCalculatorService
     Task<SmartHomeCalculatorResultDto> CalculateAsync(SmartHomeCalculatorInputDto input, CancellationToken ct = default);
     Task<SmartHomeCalculatorResultDto> CalculateAndSaveAsync(SmartHomeCalculatorInputDto input, Guid userId, CancellationToken ct = default);
     Task<IReadOnlyList<CalculatorSessionSummaryDto>> GetUserSessionsAsync(Guid userId, CancellationToken ct = default);
-    Task<SmartHomeCalculatorResultDto> GetSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default);
+    Task<SavedCalculationDto<SmartHomeCalculatorInputDto, SmartHomeCalculatorResultDto>> GetSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default);
     Task DeleteSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default);
 }
 
@@ -81,12 +81,14 @@ public class SmartHomeCalculatorService : ISmartHomeCalculatorService
             SmartHomeScore = s.SmartHomeScore
         }).ToList();
 
-    public async Task<SmartHomeCalculatorResultDto> GetSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default)
+    public async Task<SavedCalculationDto<SmartHomeCalculatorInputDto, SmartHomeCalculatorResultDto>> GetSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default)
     {
         var session = await _sessions.GetWithRecommendationsAsync(sessionId, ct);
         if (session == null || session.UserId != userId)
             throw new NotFoundException("Calculation", sessionId);
 
+        var input = JsonSerializer.Deserialize<SmartHomeCalculatorInputDto>(session.InputJson, LedCalculatorService.Json)
+            ?? throw new NotFoundException("Calculation", sessionId);
         var result = JsonSerializer.Deserialize<SmartHomeCalculatorResultDto>(session.ResultJson, LedCalculatorService.Json)
             ?? throw new NotFoundException("Calculation", sessionId);
 
@@ -97,7 +99,7 @@ public class SmartHomeCalculatorService : ISmartHomeCalculatorService
             .Where(r => r.Product is { IsActive: true })
             .Select(r => r.Product.ToListDto())
             .ToList();
-        return result;
+        return new SavedCalculationDto<SmartHomeCalculatorInputDto, SmartHomeCalculatorResultDto> { Input = input, Result = result };
     }
 
     public async Task DeleteSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default)

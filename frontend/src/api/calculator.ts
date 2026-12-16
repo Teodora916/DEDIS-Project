@@ -63,6 +63,12 @@ export interface TariffInfoDto {
   co2FactorKgPerKwh: number;
 }
 
+/** A reopened saved calculation: the stored input and the stored result (FR-06). */
+export interface SavedCalculationDto<TInput, TResult> {
+  input: TInput;
+  result: TResult;
+}
+
 /** The backend returns 999 months when an investment never pays back. */
 export const NO_PAYBACK = 999;
 
@@ -222,7 +228,8 @@ export const calculatorApi = {
   saveLed: (dto: LedCalculatorInputDto) =>
     apiClient.post<LedCalculatorResultDto>('/api/calculator/sessions/led', dto),
   getLedSessions: () => apiClient.get<CalculatorSessionSummaryDto[]>('/api/calculator/sessions/led'),
-  getLedSession: (id: string) => apiClient.get<LedCalculatorResultDto>(`/api/calculator/sessions/led/${id}`),
+  getLedSession: (id: string) =>
+    apiClient.get<SavedCalculationDto<LedCalculatorInputDto, LedCalculatorResultDto>>(`/api/calculator/sessions/led/${id}`),
   deleteLedSession: (id: string) => apiClient.delete<void>(`/api/calculator/sessions/led/${id}`),
 
   calculateSmartHome: (dto: SmartHomeCalculatorInputDto) =>
@@ -231,6 +238,8 @@ export const calculatorApi = {
     apiClient.post<SmartHomeCalculatorResultDto>('/api/calculator/sessions/smarthome', dto),
   getSmartHomeSessions: () => apiClient.get<CalculatorSessionSummaryDto[]>('/api/calculator/sessions/smarthome'),
   getSmartHomeSession: (id: string) =>
-    apiClient.get<SmartHomeCalculatorResultDto>(`/api/calculator/sessions/smarthome/${id}`),
+    apiClient.get<SavedCalculationDto<SmartHomeCalculatorInputDto, SmartHomeCalculatorResultDto>>(
+      `/api/calculator/sessions/smarthome/${id}`,
+    ),
   deleteSmartHomeSession: (id: string) => apiClient.delete<void>(`/api/calculator/sessions/smarthome/${id}`),
 };

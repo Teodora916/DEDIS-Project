@@ -183,5 +183,29 @@
     "score": "Smart Home Score",
     "breakdown": "Savings by section",
     "kwhYear": "{{kwh}} kWh a year"
+  },
+  "report": {
+    "tagline": "Energy savings for Serbian households",
+    "ledTitle": "LED lighting savings report",
+    "smartHomeTitle": "Smart-home savings report",
+    "generated": "Created on {{date}}",
+    "household": "Household",
+    "power": "Approved power",
+    "powerValue": "{{value}} kW",
+    "consumption": "Monthly consumption",
+    "summary": "Summary",
+    "room": "Room",
+    "change": "Change",
+    "savingPerYear": "Saving per year",
+    "module": "Upgrade",
+    "device": "Device",
+    "quantity": "Qty",
+    "standbyWatts": "Standby",
+    "costPerYear": "Cost per year",
+    "total": "Total",
+    "grade": "Grade {{grade}}",
+    "disclaimer": "This report is for information only. Prices follow the EPS price list in force on the day of the calculation; the actual saving depends on how you use your devices.",
+    "fileLed": "LumiSave-LED-report",
+    "fileSmartHome": "LumiSave-smart-home-report"
   }
 }

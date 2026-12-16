@@ -19,8 +19,8 @@ public interface ILedCalculatorService
 
     Task<IReadOnlyList<CalculatorSessionSummaryDto>> GetUserSessionsAsync(Guid userId, CancellationToken ct = default);
 
-    /// <summary>The saved result exactly as it was calculated, with up-to-date product data.</summary>
-    Task<LedCalculatorResultDto> GetSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default);
+    /// <summary>The saved input and the result exactly as it was calculated, with up-to-date product data.</summary>
+    Task<SavedCalculationDto<LedCalculatorInputDto, LedCalculatorResultDto>> GetSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default);
 
     Task DeleteSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default);
 }
@@ -89,13 +89,15 @@ public class LedCalculatorService : ILedCalculatorService
             Co2ReductionKg = s.Co2ReductionKg
         }).ToList();
 
-    public async Task<LedCalculatorResultDto> GetSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default)
+    public async Task<SavedCalculationDto<LedCalculatorInputDto, LedCalculatorResultDto>> GetSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default)
     {
         var session = await _sessions.GetWithRecommendationsAsync(sessionId, ct);
         // Another user's session is reported as missing, so ids cannot be probed
         if (session == null || session.UserId != userId)
             throw new NotFoundException("Calculation", sessionId);
 
+        var input = JsonSerializer.Deserialize<LedCalculatorInputDto>(session.InputJson, Json)
+            ?? throw new NotFoundException("Calculation", sessionId);
         var result = JsonSerializer.Deserialize<LedCalculatorResultDto>(session.ResultJson, Json)
             ?? throw new NotFoundException("Calculation", sessionId);
 
@@ -107,7 +109,7 @@ public class LedCalculatorService : ILedCalculatorService
             .Where(r => r.Product is { IsActive: true })
             .Select(r => r.Product.ToListDto())
             .ToList();
-        return result;
+        return new SavedCalculationDto<LedCalculatorInputDto, LedCalculatorResultDto> { Input = input, Result = result };
     }
 
     public async Task DeleteSessionAsync(Guid sessionId, Guid userId, CancellationToken ct = default)

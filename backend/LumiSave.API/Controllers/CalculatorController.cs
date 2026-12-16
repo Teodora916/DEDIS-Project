@@ -51,7 +51,7 @@ public class CalculatorController : ControllerBase
 
     [Authorize]
     [HttpGet("sessions/led/{id:guid}")]
-    public async Task<ActionResult<LedCalculatorResultDto>> GetLedSession(Guid id, CancellationToken ct)
+    public async Task<ActionResult<SavedCalculationDto<LedCalculatorInputDto, LedCalculatorResultDto>>> GetLedSession(Guid id, CancellationToken ct)
         => Ok(await _led.GetSessionAsync(id, User.GetUserId(), ct));
 
     [Authorize]
@@ -82,7 +82,7 @@ public class CalculatorController : ControllerBase
 
     [Authorize]
     [HttpGet("sessions/smarthome/{id:guid}")]
-    public async Task<ActionResult<SmartHomeCalculatorResultDto>> GetSmartHomeSession(Guid id, CancellationToken ct)
+    public async Task<ActionResult<SavedCalculationDto<SmartHomeCalculatorInputDto, SmartHomeCalculatorResultDto>>> GetSmartHomeSession(Guid id, CancellationToken ct)
         => Ok(await _smartHome.GetSessionAsync(id, User.GetUserId(), ct));
 
     [Authorize]

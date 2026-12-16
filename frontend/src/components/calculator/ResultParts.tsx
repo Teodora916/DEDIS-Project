@@ -1,6 +1,7 @@
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Clock, Leaf, Lightbulb, PiggyBank, ShoppingCart, Zap } from 'lucide-react';
+import { CheckCircle2, Clock, Download, Leaf, Lightbulb, LogIn, PiggyBank, Save, ShoppingCart, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,6 +11,8 @@ import type { BillComparisonDto, YearlyProjectionDto } from '@/api/calculator';
 import { usePaybackLabel } from './calculatorHelpers';
 import type { ProductListDto } from '@/api/products';
 import { useCartStore } from '@/stores/cartStore';
+import { useAuthStore } from '@/stores/authStore';
+import { getLocale } from '@/i18n/config';
 import { formatKwh, formatNumber, formatRSD } from '@/lib/utils';
 
 interface KpiProps {
@@ -210,5 +213,52 @@ export function ResultPlaceholder({ loading }: { loading: boolean }) {
       <h3 className="text-xl font-display font-semibold text-text-primary mb-2">{t('results.emptyTitle')}</h3>
       <p className="text-text-muted">{t('results.emptyText')}</p>
     </motion.div>
+  );
+}
+
+interface ResultActionsProps {
+  savedAt: string | null;
+  onSave: () => void;
+  saving: boolean;
+  onExportPdf: () => void;
+  exporting: boolean;
+}
+
+/** Save (FR-06) and PDF (FR-07) are for logged-in users; guests get a link to the login page. */
+export function ResultActions({ savedAt, onSave, saving, onExportPdf, exporting }: ResultActionsProps) {
+  const { t } = useTranslation('calculator');
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { pathname } = useLocation();
+
+  if (!isAuthenticated) {
+    return (
+      <Link
+        to={`/auth/login?next=${encodeURIComponent(pathname)}`}
+        className="flex items-center gap-3 rounded-2xl border border-dashed border-surface-border-strong bg-surface-subtle p-4 text-sm text-text-secondary hover:border-primary transition-colors"
+      >
+        <LogIn className="w-5 h-5 text-primary shrink-0" />
+        {t('results.loginToSave')}
+      </Link>
+    );
+  }
+
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+      {savedAt ? (
+        <span className="flex items-center gap-2 text-sm text-primary font-medium">
+          <CheckCircle2 className="w-4 h-4" />
+          {t('results.savedAt', {
+            date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(savedAt)),
+          })}
+        </span>
+      ) : (
+        <Button variant="secondary" onClick={onSave} isLoading={saving} leftIcon={<Save className="w-4 h-4" />}>
+          {t('results.save')}
+        </Button>
+      )}
+      <Button variant="ghost" className="sm:ml-auto border border-surface-border" onClick={onExportPdf} isLoading={exporting} leftIcon={<Download className="w-4 h-4" />}>
+        {t('results.exportPdf')}
+      </Button>
+    </div>
   );
 }

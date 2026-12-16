@@ -183,5 +183,29 @@
     "score": "Smart Home Score",
     "breakdown": "Ušteda po delovima",
     "kwhYear": "{{kwh}} kWh godišnje"
+  },
+  "report": {
+    "tagline": "Ušteda energije za domaćinstva u Srbiji",
+    "ledTitle": "Izveštaj o uštedi – LED rasveta",
+    "smartHomeTitle": "Izveštaj o uštedi – pametna kuća",
+    "generated": "Napravljeno {{date}}",
+    "household": "Domaćinstvo",
+    "power": "Odobrena snaga",
+    "powerValue": "{{value}} kW",
+    "consumption": "Mesečna potrošnja",
+    "summary": "Rezime",
+    "room": "Prostorija",
+    "change": "Zamena",
+    "savingPerYear": "Ušteda godišnje",
+    "module": "Unapređenje",
+    "device": "Uređaj",
+    "quantity": "Kom.",
+    "standbyWatts": "Stand-by",
+    "costPerYear": "Trošak godišnje",
+    "total": "Ukupno",
+    "grade": "Ocena {{grade}}",
+    "disclaimer": "Izveštaj je informativnog karaktera. Cene su po cenovniku EPS-a važećem na dan proračuna; stvarna ušteda zavisi od načina korišćenja uređaja.",
+    "fileLed": "LumiSave-LED-izvestaj",
+    "fileSmartHome": "LumiSave-pametna-kuca-izvestaj"
   }
 }

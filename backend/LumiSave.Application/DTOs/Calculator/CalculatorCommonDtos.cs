@@ -33,6 +33,16 @@ public class CalculatorSessionSummaryDto
     public int? SmartHomeScore { get; set; }
 }
 
+/// <summary>
+/// A saved calculation reopened from the account page (FR-06): the stored input, so the form can be
+/// filled in again, and the stored result, so old calculations do not change when tariffs do.
+/// </summary>
+public class SavedCalculationDto<TInput, TResult>
+{
+    public TInput Input { get; set; } = default!;
+    public TResult Result { get; set; } = default!;
+}
+
 /// <summary>The EPS price list and CO2 factor in force, shown next to the calculators.</summary>
 public class TariffInfoDto
 {

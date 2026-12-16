@@ -1,4 +1,5 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Lightbulb, Plus, Trash2 } from 'lucide-react';
@@ -12,12 +13,14 @@ import {
   BillComparison,
   ProjectionChart,
   RecommendedProducts,
+  ResultActions,
   ResultKpis,
   ResultPlaceholder,
 } from '@/components/calculator/ResultParts';
+import { LedCalculationReport } from '@/components/calculator/CalculationReport';
 import { BULB_TYPES, calculatorApi, type BulbType } from '@/api/calculator';
 import { useCalculatorStore } from '@/stores/calculatorStore';
-import { toLedInput } from '@/components/calculator/calculatorHelpers';
+import { SESSIONS_KEY, toLedInput, usePdfExport } from '@/components/calculator/calculatorHelpers';
 import { formatNumber, formatRSD } from '@/lib/utils';
 
 export function LEDCalculatorPage() {
@@ -37,8 +40,21 @@ export function LEDCalculatorPage() {
     onSuccess: setLedResult,
   });
 
-  const handleCalculate = () =>
-    calculate.mutate(toLedInput(billing, lightingGroups, (n) => t('led.roomFallback', { n })));
+  const queryClient = useQueryClient();
+  const save = useMutation({
+    mutationFn: calculatorApi.saveLed,
+    onSuccess: (result) => {
+      setLedResult(result);
+      toast.success(t('results.saved'));
+      queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const { reportRef, exporting, exportPdf } = usePdfExport(t('report.fileLed'));
+
+  const input = () => toLedInput(billing, lightingGroups, (n) => t('led.roomFallback', { n }));
+  const handleCalculate = () => calculate.mutate(input());
 
   const dual = billing.tariffType === 'Dual';
 
@@ -231,6 +247,14 @@ export function LEDCalculatorPage() {
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col gap-6">
                 <h3 className="font-display font-semibold text-lg">{t('results.title')}</h3>
 
+                <ResultActions
+                  savedAt={ledResult.savedAt}
+                  onSave={() => save.mutate(input())}
+                  saving={save.isPending}
+                  onExportPdf={exportPdf}
+                  exporting={exporting}
+                />
+
                 <ResultKpis
                   annualSavingsRsd={ledResult.totalAnnualSavingsRsd}
                   annualSavingsKwh={ledResult.totalAnnualSavingsKwh}
@@ -274,6 +298,8 @@ export function LEDCalculatorPage() {
           </div>
         </div>
       </div>
+
+      {exporting && ledResult && <LedCalculationReport ref={reportRef} result={ledResult} billing={billing} />}
     </div>
   );
 }

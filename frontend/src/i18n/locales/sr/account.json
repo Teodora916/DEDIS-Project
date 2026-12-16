@@ -5,5 +5,25 @@
   "userId": "ID korisnika",
   "tokenCheck": "Provera tokena",
   "tokenAccepted": "API je prihvatio access token",
-  "checking": "Provera..."
+  "checking": "Provera...",
+  "saved": {
+    "title": "Sačuvani proračuni",
+    "description": "Proračuni koje ste sačuvali iz LED i Smart Home kalkulatora. Otvorite proračun da ga ponovo vidite ili izmenite.",
+    "loading": "Učitavanje…",
+    "error": "Sačuvani proračuni nisu mogli da se učitaju.",
+    "empty": "Još nemate sačuvanih proračuna.",
+    "toLed": "LED kalkulator",
+    "toSmartHome": "Smart Home kalkulator",
+    "types": {
+      "Led": "LED rasveta",
+      "SmartHome": "Pametna kuća"
+    },
+    "score": "Skor {{score}}",
+    "savingPerYear": "{{amount}} godišnje",
+    "payback": "povrat: {{value}}",
+    "open": "Otvori",
+    "delete": "Obriši",
+    "confirmDelete": "Obrisati ovaj proračun?",
+    "deleted": "Proračun je obrisan."
+  }
 }

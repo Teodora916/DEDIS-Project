@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import type {
   BillingInputDto,
   BulbType,
+  LedCalculatorInputDto,
   LedCalculatorResultDto,
   SmartHomeCalculatorInputDto,
   SmartHomeCalculatorResultDto,
@@ -39,6 +40,10 @@ interface CalculatorState {
   setSmartHome: (patch: Partial<SmartHomeForm>) => void;
   smartHomeResult: SmartHomeCalculatorResultDto | null;
   setSmartHomeResult: (result: SmartHomeCalculatorResultDto | null) => void;
+
+  /** Reopen a saved calculation (FR-06): fill the form from the stored input and show the stored result. */
+  loadLedSession: (input: LedCalculatorInputDto, result: LedCalculatorResultDto) => void;
+  loadSmartHomeSession: (input: SmartHomeCalculatorInputDto, result: SmartHomeCalculatorResultDto) => void;
 }
 
 export const DEFAULT_BILLING: BillingInputDto = {
@@ -70,6 +75,28 @@ const newGroup = (): LightingGroup => ({
   ledPricePerBulb: null,
 });
 
+/** Splits a request into the shared billing part and the calculator-specific rest. */
+function splitBilling<T extends BillingInputDto>(input: T) {
+  const {
+    tariffType,
+    customPricePerKwh,
+    approvedPowerKw,
+    consumptionZone,
+    householdMonthlyKwhHigh,
+    householdMonthlyKwhLow,
+    ...rest
+  } = input;
+  const billing: BillingInputDto = {
+    tariffType,
+    customPricePerKwh: customPricePerKwh ?? DEFAULT_BILLING.customPricePerKwh,
+    approvedPowerKw,
+    consumptionZone: consumptionZone ?? null,
+    householdMonthlyKwhHigh: householdMonthlyKwhHigh ?? null,
+    householdMonthlyKwhLow: householdMonthlyKwhLow ?? null,
+  };
+  return { billing, rest };
+}
+
 export const useCalculatorStore = create<CalculatorState>()(
   persist(
     (set) => ({
@@ -88,6 +115,33 @@ export const useCalculatorStore = create<CalculatorState>()(
       setSmartHome: (patch) => set((s) => ({ smartHome: { ...s.smartHome, ...patch } })),
       smartHomeResult: null,
       setSmartHomeResult: (smartHomeResult) => set({ smartHomeResult }),
+
+      loadLedSession: (input, ledResult) => {
+        const { billing, rest } = splitBilling(input);
+        set({
+          billing,
+          lightingGroups: rest.lightingGroups.map((g) => ({
+            ...g,
+            id: crypto.randomUUID(),
+            ledPricePerBulb: g.ledPricePerBulb ?? null,
+          })),
+          ledResult,
+        });
+      },
+      loadSmartHomeSession: (input, smartHomeResult) => {
+        const { billing, rest } = splitBilling(input);
+        set({
+          billing,
+          smartHome: {
+            hasLedLighting: rest.hasLedLighting,
+            standby: rest.standby ?? { devices: [] },
+            smartPlug: rest.smartPlug ?? null,
+            thermostat: rest.thermostat ?? null,
+            lightingAutomation: rest.lightingAutomation ?? null,
+          },
+          smartHomeResult,
+        });
+      },
     }),
     {
       name: 'lumisave-calculator',

@@ -3,8 +3,9 @@ import { ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { accountApi, type MeDto } from '@/api/account';
 import { useAuthStore } from '@/stores/authStore';
+import { SavedCalculations } from '@/components/calculator/SavedCalculations';
 
-/** Protected page: calls GET /api/auth/me with the JWT to prove the token is accepted by the API. */
+/** Protected page: profile (GET /api/auth/me proves the JWT is accepted) and saved calculations (FR-06). */
 export function AccountPage() {
   const { t } = useTranslation('account');
   const user = useAuthStore((s) => s.user);
@@ -15,7 +16,7 @@ export function AccountPage() {
   }, []);
 
   return (
-    <section className="max-w-2xl mx-auto px-4 py-24">
+    <section className="max-w-3xl mx-auto px-4 py-24 space-y-8">
       <div className="rounded-2xl border border-surface-border bg-surface-card p-8 space-y-6">
         <div className="flex items-center gap-3">
           <ShieldCheck className="w-8 h-8 text-primary" />
@@ -36,6 +37,8 @@ export function AccountPage() {
           </dd>
         </dl>
       </div>
+
+      <SavedCalculations />
     </section>
   );
 }

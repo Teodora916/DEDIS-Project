@@ -5,5 +5,25 @@
   "userId": "User ID",
   "tokenCheck": "Token check",
   "tokenAccepted": "Access token accepted by the API",
-  "checking": "Checking..."
+  "checking": "Checking...",
+  "saved": {
+    "title": "Saved calculations",
+    "description": "Calculations you saved from the LED and smart-home calculators. Open one to see it again or change it.",
+    "loading": "Loading…",
+    "error": "Saved calculations could not be loaded.",
+    "empty": "You have no saved calculations yet.",
+    "toLed": "LED calculator",
+    "toSmartHome": "Smart-home calculator",
+    "types": {
+      "Led": "LED lighting",
+      "SmartHome": "Smart home"
+    },
+    "score": "Score {{score}}",
+    "savingPerYear": "{{amount}} a year",
+    "payback": "payback: {{value}}",
+    "open": "Open",
+    "delete": "Delete",
+    "confirmDelete": "Delete this calculation?",
+    "deleted": "Calculation deleted."
+  }
 }
