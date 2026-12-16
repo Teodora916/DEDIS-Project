@@ -7,7 +7,7 @@ Project for the course *Data Engineering and Distributed Information Systems* (D
 
 | Tier | Technology |
 |------|-----------|
-| Client | React 19, Vite, TypeScript, Tailwind CSS |
+| Client | React 19, Vite, TypeScript, Tailwind CSS, TanStack Query, Zustand, i18next (English, Serbian) |
 | API | ASP.NET Core Web API on .NET 10, Clean Architecture (Domain, Application, Infrastructure, API) |
 | Database | PostgreSQL 18, Entity Framework Core 10 + Npgsql |
 | Delivery | Docker + Docker Compose |
@@ -46,6 +46,34 @@ Development admin account (seeded): `admin@lumisave.rs` / `Admin123!`.
 
 Client pages: `/auth/register`, `/auth/login`, `/account` (protected).
 
+## Calculators (sprint 2)
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /api/calculator/tariff` | EPS price list and CO₂ factor in force (from `SystemSettings`) |
+| `POST /api/calculator/led` | LED savings, anonymous, nothing stored (FR-01) |
+| `POST /api/calculator/smarthome` | Smart-home savings and Smart Home Score, anonymous (FR-02) |
+| `POST /api/calculator/sessions/{led\|smarthome}` | Calculate and save to the user's account (requires JWT, FR-06) |
+| `GET /api/calculator/sessions/{led\|smarthome}` | The user's saved calculations, newest first |
+| `GET /api/calculator/sessions/{led\|smarthome}/{id}` | A saved calculation: stored input and stored result |
+| `DELETE /api/calculator/sessions/{led\|smarthome}/{id}` | Delete a saved calculation |
+
+Savings are the difference between two simulated EPS bills (block tariff, green/blue/red zone), so they depend
+on the household's total consumption. EPS prices are settings the admin can change (FR-18).
+The rules and default prices are in [docs/calculation-rules.md](docs/calculation-rules.md).
+
+Client pages: `/calculator/led`, `/calculator/smarthome`. Logged-in users can save a calculation and download it
+as a PDF report (FR-07); saved calculations are listed on `/account`, where they can be reopened or deleted.
+
+## Tests
+
+```bash
+dotnet test backend/LumiSave.sln
+```
+
+`LumiSave.Tests` (xUnit) checks the EPS bill against sample bills for all three zones (single and dual tariff)
+and both calculators.
+
 ## Database
 
 On first start the API creates the schema from the EF Core model and seeds roles,
@@ -66,13 +94,14 @@ Running the API outside Docker needs a JWT key:
 ## Documentation
 
 * [Architecture](docs/architecture.md)
+* [Calculation rules](docs/calculation-rules.md)
 * [Sequence diagram: registration](docs/sequence-register-login.md)
 * [Design patterns](docs/design-patterns.md)
 
 ## Repository layout
 
 ```
-backend/    .NET solution: LumiSave.Domain, .Application, .Infrastructure, .API
+backend/    .NET solution: LumiSave.Domain, .Application, .Infrastructure, .API, .Tests
 frontend/   React + Vite single-page application
 docs/       Architecture notes and diagrams
 ```
