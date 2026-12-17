@@ -110,5 +110,19 @@
     "fixStock": "Za neke proizvode nema dovoljno na stanju. Smanjite količinu da biste nastavili.",
     "checkout": "Nastavi na plaćanje",
     "loginToCheckout": "Prijavite se za plaćanje"
+  },
+  "wishlist": {
+    "title": "Lista želja",
+    "subtitle": "Proizvodi koje ste sačuvali za kasnije.",
+    "count_one": "{{count}} sačuvan proizvod",
+    "count_few": "{{count}} sačuvana proizvoda",
+    "count_other": "{{count}} sačuvanih proizvoda",
+    "emptyTitle": "Vaša lista želja je prazna",
+    "emptyText": "Kliknite na srce kod bilo kog proizvoda da biste ga sačuvali ovde.",
+    "add": "Sačuvaj u listu želja",
+    "remove": "Ukloni iz liste želja",
+    "added": "Sačuvano u listu želja: {{name}}",
+    "removed": "Uklonjeno iz liste želja: {{name}}",
+    "loginRequired": "Prijavite se da biste čuvali proizvode u listi želja."
   }
 }

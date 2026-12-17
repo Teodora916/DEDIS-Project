@@ -7,11 +7,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ProductImage } from './ProductImage';
+import { WishlistButton } from './WishlistButton';
 import type { ProductListDto } from '@/api/products';
 import { useCartStore } from '@/stores/cartStore';
 import { formatNumber, formatRSD } from '@/lib/utils';
 
-/** Product tile in the shop grid (FR-08), with quick add to cart. */
+/** Product tile in the shop grid (FR-08), with quick add to cart and a wishlist heart. */
 export const ProductCard = memo(function ProductCard({ product }: { product: ProductListDto }) {
   const { t } = useTranslation('shop');
   const addItem = useCartStore((s) => s.addItem);
@@ -43,6 +44,12 @@ export const ProductCard = memo(function ProductCard({ product }: { product: Pro
             product.isLowStock && <Badge variant="low-stock">{t('card.lowStock')}</Badge>
           )}
         </div>
+
+        <WishlistButton
+          productId={product.id}
+          productName={product.name}
+          className="absolute top-2 right-2 z-10 w-9 h-9 bg-surface-card/90 shadow-sm"
+        />
 
         <div className="aspect-square bg-surface-subtle p-4 flex items-center justify-center overflow-hidden">
           <ProductImage

@@ -11,6 +11,7 @@ import { SmartHomeCalculatorPage } from '../pages/calculator/SmartHomeCalculator
 import { ShopPage } from '../pages/shop/ShopPage';
 import { ProductDetailPage } from '../pages/shop/ProductDetailPage';
 import { CartPage } from '../pages/cart/CartPage';
+import { WishlistPage } from '../pages/shop/WishlistPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 // Routes are added phase by phase; anything not ported yet falls through to ComingSoonPage.
@@ -26,6 +27,14 @@ export const router = createBrowserRouter([
       { path: 'shop', element: <ShopPage /> },
       { path: 'shop/:slug', element: <ProductDetailPage /> },
       { path: 'cart', element: <CartPage /> },
+      {
+        path: 'wishlist',
+        element: (
+          <ProtectedRoute>
+            <WishlistPage />
+          </ProtectedRoute>
+        ),
+      },
       {
         path: 'account',
         element: (

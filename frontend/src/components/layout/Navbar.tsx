@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { Menu, X, ShoppingCart, ChevronDown, User, LogOut, Package, Zap, Heart } from 'lucide-react';
 import { useCartStore } from '@/stores/cartStore';
+import { useWishlistStore } from '@/stores/wishlistStore';
 import { useAuthStore } from '@/stores/authStore';
 import { authApi } from '@/api/auth';
 import { ThemeToggle } from '../ui/ThemeToggle';
@@ -22,6 +23,7 @@ export const Navbar: React.FC = () => {
 
   const { getTotalItems } = useCartStore();
   const cartItemCount = getTotalItems();
+  const wishlistCount = useWishlistStore((s) => s.items.length);
   const { user, logout, isAuthenticated } = useAuthStore();
 
   useEffect(() => {
@@ -158,8 +160,13 @@ export const Navbar: React.FC = () => {
                 </AnimatePresence>
               </Link>
 
-              <Link to="/wishlist" className="p-2 hover:text-red-500 transition-colors" aria-label={t('a11y.wishlist')}>
+              <Link to="/wishlist" className="relative p-2 hover:text-red-500 transition-colors" aria-label={t('a11y.wishlist')}>
                 <Heart className="h-6 w-6" />
+                {wishlistCount > 0 && (
+                  <span className="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">
+                    {wishlistCount}
+                  </span>
+                )}
               </Link>
 
               {isAuthenticated ? (
@@ -246,6 +253,11 @@ export const Navbar: React.FC = () => {
             <div className="md:hidden flex items-center gap-3">
               <Link to="/wishlist" className="relative p-2" aria-label={t('a11y.wishlist')}>
                 <Heart className="h-6 w-6" />
+                {wishlistCount > 0 && (
+                  <span className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                    {wishlistCount}
+                  </span>
+                )}
               </Link>
               <Link to="/cart" className="relative" aria-label={t('a11y.cart')}>
                 <ShoppingCart className="h-6 w-6" />

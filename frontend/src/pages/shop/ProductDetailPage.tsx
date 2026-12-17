@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { ProductImage } from '@/components/shop/ProductImage';
 import { productsApi, type ProductDetailDto } from '@/api/products';
 import { useCartStore } from '@/stores/cartStore';
+import { WishlistButton } from '@/components/shop/WishlistButton';
 import { cn, formatKwh, formatNumber, formatRSD } from '@/lib/utils';
 
 /** Hours a day used for the "saves about X kWh a year" hint on LED products. */
@@ -221,6 +222,12 @@ function ProductDetail({ product }: { product: ProductDetailDto }) {
             <Button size="lg" className="flex-1" onClick={handleAddToCart} disabled={outOfStock} leftIcon={<ShoppingCart className="w-5 h-5" />}>
               {t('card.addToCart')}
             </Button>
+            <WishlistButton
+              productId={product.id}
+              productName={product.name}
+              className="w-12 border border-surface-border hover:bg-surface-subtle rounded-xl"
+              iconClassName="w-6 h-6"
+            />
           </div>
 
           <ul className="flex flex-col gap-2 p-4 bg-surface-subtle rounded-xl border border-surface-border text-sm text-text-secondary">

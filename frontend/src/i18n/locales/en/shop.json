@@ -110,5 +110,19 @@
     "fixStock": "Some products do not have enough stock. Lower the quantity to continue.",
     "checkout": "Proceed to checkout",
     "loginToCheckout": "Log in to check out"
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "subtitle": "Products you saved for later.",
+    "count_one": "{{count}} saved product",
+    "count_few": "{{count}} saved products",
+    "count_other": "{{count}} saved products",
+    "emptyTitle": "Your wishlist is empty",
+    "emptyText": "Tap the heart on any product to save it here for later.",
+    "add": "Save to wishlist",
+    "remove": "Remove from wishlist",
+    "added": "Saved to wishlist: {{name}}",
+    "removed": "Removed from wishlist: {{name}}",
+    "loginRequired": "Log in to save products to your wishlist."
   }
 }
