@@ -51,5 +51,11 @@
   "select": {
     "placeholder": "Choose...",
     "noOptions": "No options"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}}"
   }
 }

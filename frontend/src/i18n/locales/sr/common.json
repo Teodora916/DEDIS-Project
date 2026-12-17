@@ -51,5 +51,11 @@
   "select": {
     "placeholder": "Izaberite...",
     "noOptions": "Nema opcija"
+  },
+  "pagination": {
+    "label": "Stranice",
+    "previous": "Prethodna",
+    "next": "Sledeća",
+    "page": "Strana {{page}}"
   }
 }

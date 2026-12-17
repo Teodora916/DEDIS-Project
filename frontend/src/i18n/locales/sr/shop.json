@@ -1,0 +1,52 @@
+{
+  "title": "Prodavnica",
+  "loading": "Učitavanje…",
+  "count_one": "{{count}} proizvod",
+  "count_few": "{{count}} proizvoda",
+  "count_other": "{{count}} proizvoda",
+  "searchPlaceholder": "Pretraži proizvode…",
+  "filters": {
+    "title": "Filteri",
+    "categories": "Kategorija",
+    "allCategories": "Sve kategorije",
+    "maxPrice": "Maks. cena",
+    "anyPrice": "Bilo koja cena",
+    "type": "Tip uređaja",
+    "types": {
+      "all": "Svi",
+      "smart": "Pametni uređaji",
+      "led": "LED rasveta"
+    },
+    "inStock": "Samo na stanju",
+    "reset": "Resetuj filtere",
+    "apply": "Prikaži proizvode",
+    "close": "Zatvori filtere"
+  },
+  "sort": {
+    "label": "Sortiraj",
+    "featured": "Preporučeno",
+    "price-asc": "Cena: od najniže",
+    "price-desc": "Cena: od najviše",
+    "name": "Naziv",
+    "newest": "Najnovije",
+    "rating": "Najbolje ocenjeno"
+  },
+  "error": {
+    "title": "Proizvodi nisu mogli da se učitaju",
+    "text": "Proverite vezu i pokušajte ponovo.",
+    "retry": "Pokušaj ponovo"
+  },
+  "empty": {
+    "title": "Nema proizvoda",
+    "text": "Pokušajte sa drugim filterima ili pretragom."
+  },
+  "card": {
+    "featured": "Izdvojeno",
+    "sale": "Akcija",
+    "lowStock": "Malo na stanju",
+    "outOfStock": "Nema na stanju",
+    "noReviews": "Još nema ocena",
+    "addToCart": "Dodaj u korpu",
+    "added": "Dodato u korpu: {{name}}"
+  }
+}

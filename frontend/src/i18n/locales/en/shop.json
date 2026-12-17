@@ -1,0 +1,52 @@
+{
+  "title": "Shop",
+  "loading": "Loading…",
+  "count_one": "{{count}} product",
+  "count_few": "{{count}} products",
+  "count_other": "{{count}} products",
+  "searchPlaceholder": "Search products…",
+  "filters": {
+    "title": "Filters",
+    "categories": "Category",
+    "allCategories": "All categories",
+    "maxPrice": "Max. price",
+    "anyPrice": "Any price",
+    "type": "Device type",
+    "types": {
+      "all": "All",
+      "smart": "Smart devices",
+      "led": "LED lighting"
+    },
+    "inStock": "In stock only",
+    "reset": "Reset filters",
+    "apply": "Show products",
+    "close": "Close filters"
+  },
+  "sort": {
+    "label": "Sort by",
+    "featured": "Recommended",
+    "price-asc": "Price: low to high",
+    "price-desc": "Price: high to low",
+    "name": "Name",
+    "newest": "Newest",
+    "rating": "Best rated"
+  },
+  "error": {
+    "title": "Products could not be loaded",
+    "text": "Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "empty": {
+    "title": "No products found",
+    "text": "Try other filters or another search."
+  },
+  "card": {
+    "featured": "Featured",
+    "sale": "Sale",
+    "lowStock": "Low stock",
+    "outOfStock": "Out of stock",
+    "noReviews": "No reviews yet",
+    "addToCart": "Add to cart",
+    "added": "Added to cart: {{name}}"
+  }
+}
