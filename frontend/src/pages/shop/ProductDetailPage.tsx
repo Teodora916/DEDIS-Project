@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Calculator, Check, ChevronLeft, ChevronRight, Minus, Package, Plus, ShoppingCart, Star, Wifi } from 'lucide-react';
+import { ArrowLeft, Calculator, Check, ChevronLeft, ChevronRight, Minus, Package, Plus, ShoppingCart, Wifi } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import { ProductImage } from '@/components/shop/ProductImage';
 import { productsApi, type ProductDetailDto } from '@/api/products';
 import { useCartStore } from '@/stores/cartStore';
 import { WishlistButton } from '@/components/shop/WishlistButton';
+import { ProductReviews, Stars } from '@/components/shop/ProductReviews';
 import { cn, formatKwh, formatNumber, formatRSD } from '@/lib/utils';
 
 /** Hours a day used for the "saves about X kWh a year" hint on LED products. */
@@ -151,16 +152,14 @@ function ProductDetail({ product }: { product: ProductDetailDto }) {
 
           <h1 className="text-3xl font-display font-bold text-text-primary mb-4 leading-tight">{product.name}</h1>
 
-          <div className="flex items-center gap-2 mb-6">
+          <a href="#reviews" className="flex items-center gap-2 mb-6 w-fit group">
             <Stars rating={product.averageRating} />
-            {product.reviewCount > 0 ? (
-              <span className="text-sm text-text-muted">
-                {formatNumber(product.averageRating, 1)} · {t('product.reviewCount', { count: product.reviewCount })}
-              </span>
-            ) : (
-              <span className="text-sm text-text-muted">{t('card.noReviews')}</span>
-            )}
-          </div>
+            <span className="text-sm text-text-muted group-hover:text-primary transition-colors">
+              {product.reviewCount > 0
+                ? `${formatNumber(product.averageRating, 1)} · ${t('product.reviewCount', { count: product.reviewCount })}`
+                : t('card.noReviews')}
+            </span>
+          </a>
 
           <div className="flex items-end gap-3 mb-6">
             <span className="text-4xl font-display font-bold text-primary">{formatRSD(product.price)}</span>
@@ -270,19 +269,8 @@ function ProductDetail({ product }: { product: ProductDetailDto }) {
           )}
         </div>
       )}
-    </div>
-  );
-}
 
-function Stars({ rating }: { rating: number }) {
-  return (
-    <div className="flex" aria-hidden="true">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          className={cn('w-4 h-4', star <= Math.round(rating) ? 'fill-amber-400 text-amber-400' : 'text-surface-border')}
-        />
-      ))}
+      <ProductReviews productId={product.id} productSlug={product.slug} />
     </div>
   );
 }

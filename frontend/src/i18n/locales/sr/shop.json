@@ -124,5 +124,27 @@
     "added": "Sačuvano u listu želja: {{name}}",
     "removed": "Uklonjeno iz liste želja: {{name}}",
     "loginRequired": "Prijavite se da biste čuvali proizvode u listi želja."
+  },
+  "reviews": {
+    "title": "Ocene kupaca",
+    "empty": "Još nema ocena. Budite prvi koji će podeliti svoje iskustvo.",
+    "yourReview": "Vaša ocena",
+    "write": "Ocenite proizvod",
+    "rating": "Ocena",
+    "stars_one": "{{count}} zvezdica",
+    "stars_few": "{{count}} zvezdice",
+    "stars_other": "{{count}} zvezdica",
+    "ratingRequired": "Izaberite ocenu od 1 do 5 zvezdica.",
+    "titleLabel": "Naslov (nije obavezno)",
+    "commentLabel": "Vaš utisak (nije obavezno)",
+    "submit": "Objavi ocenu",
+    "thanks": "Hvala na oceni!",
+    "verified": "Potvrđena kupovina",
+    "verifiedHint": "Ocene kupaca koji su kupili proizvod označene su kao potvrđena kupovina.",
+    "loginPrompt": "Prijavite se da biste ocenili ovaj proizvod.",
+    "login": "Prijava",
+    "delete": "Obriši ocenu",
+    "confirmDelete": "Obrisati ovu ocenu?",
+    "deleted": "Ocena je obrisana"
   }
 }

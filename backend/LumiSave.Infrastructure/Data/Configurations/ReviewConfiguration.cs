@@ -15,6 +15,9 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
 
         builder.HasIndex(r => new { r.UserId, r.ProductId }).IsUnique();
 
+        // Hidden reviews count nowhere: not in lists, averages or rating sorts
+        builder.HasQueryFilter(r => r.IsApproved);
+
         builder.HasOne(r => r.Product)
             .WithMany(p => p.Reviews)
             .HasForeignKey(r => r.ProductId)

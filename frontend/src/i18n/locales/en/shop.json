@@ -124,5 +124,27 @@
     "added": "Saved to wishlist: {{name}}",
     "removed": "Removed from wishlist: {{name}}",
     "loginRequired": "Log in to save products to your wishlist."
+  },
+  "reviews": {
+    "title": "Customer reviews",
+    "empty": "No reviews yet. Be the first to share your experience.",
+    "yourReview": "Your review",
+    "write": "Write a review",
+    "rating": "Rating",
+    "stars_one": "{{count}} star",
+    "stars_few": "{{count}} stars",
+    "stars_other": "{{count}} stars",
+    "ratingRequired": "Choose a rating from 1 to 5 stars.",
+    "titleLabel": "Title (optional)",
+    "commentLabel": "Your review (optional)",
+    "submit": "Publish review",
+    "thanks": "Thank you for your review!",
+    "verified": "Verified purchase",
+    "verifiedHint": "Reviews by customers who bought the product are marked as verified purchases.",
+    "loginPrompt": "Log in to review this product.",
+    "login": "Log in",
+    "delete": "Delete review",
+    "confirmDelete": "Delete this review?",
+    "deleted": "Review deleted"
   }
 }
