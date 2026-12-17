@@ -92,7 +92,6 @@ export function SmartHomeCalculatorPage() {
       toast.success(t('results.saved'));
       queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });
     },
-    onError: (err) => toast.error(err.message),
   });
   const { reportRef, exporting, exportPdf } = usePdfExport(t('report.fileSmartHome'));
   const hasModule = devices.length > 0 || thermostat !== null || (automation?.automationTypes.length ?? 0) > 0;

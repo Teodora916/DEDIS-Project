@@ -39,7 +39,6 @@ export function SavedCalculations() {
       return '/calculator/smarthome';
     },
     onSuccess: (path) => navigate(path),
-    onError: (err) => toast.error(err.message),
   });
 
   const remove = useMutation({
@@ -49,7 +48,6 @@ export function SavedCalculations() {
       toast.success(t('saved.deleted'));
       queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });
     },
-    onError: (err) => toast.error(err.message),
   });
 
   const dateFormat = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });

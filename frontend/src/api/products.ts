@@ -78,7 +78,8 @@ function toQuery(params: object): string {
 
 export const productsApi = {
   getProducts: (filter: ProductFilterParams) =>
-    apiClient.get<PagedResult<ProductListDto>>(`/api/products${toQuery(filter)}`, { skipAuth: true }),
+    // Errors are shown inline on the page, not as a toast
+    apiClient.get<PagedResult<ProductListDto>>(`/api/products${toQuery(filter)}`, { skipAuth: true, silentError: true }),
   getBySlug: (slug: string) =>
-    apiClient.get<ProductDetailDto>(`/api/products/slug/${encodeURIComponent(slug)}`, { skipAuth: true }),
+    apiClient.get<ProductDetailDto>(`/api/products/slug/${encodeURIComponent(slug)}`, { skipAuth: true, silentError: true }),
 };
