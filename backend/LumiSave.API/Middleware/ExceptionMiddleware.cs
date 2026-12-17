@@ -3,7 +3,9 @@ using System.Text.Json;
 using LumiSave.Application.DTOs.Common;
 using LumiSave.Domain.Exceptions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace LumiSave.API.Middleware;
 
@@ -29,6 +31,13 @@ public class ExceptionMiddleware
             // Expected outcomes (wrong password, not found, validation): no stack trace
             _logger.LogWarning("{ExceptionType}: {Message}", ex.GetType().Name, ex.Message);
             await HandleExceptionAsync(context, ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Two requests created the same row at once (e.g. a double click): report a conflict, not a crash
+            _logger.LogWarning("Unique constraint violated: {Constraint}", ((PostgresException)ex.InnerException).ConstraintName);
+            await HandleExceptionAsync(context,
+                new ConflictException("The data was changed by another request at the same time. Please try again."));
         }
         catch (Exception ex)
         {

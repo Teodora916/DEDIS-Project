@@ -67,16 +67,17 @@ function ProductDetail({ product }: { product: ProductDetailDto }) {
     product.bulbType && { label: t('product.specs.dimmable'), value: product.isDimmable ? t('product.yes') : t('product.no') },
   ].filter((s): s is { label: string; value: string } => Boolean(s));
 
-  const handleAddToCart = () => {
-    addItem({
+  const handleAddToCart = async () => {
+    const added = await addItem({
       productId: product.id,
       name: product.name,
       price: product.price,
       quantity,
       imageUrl: images[0] ?? undefined,
       sku: product.sku,
+      slug: product.slug,
     });
-    toast.success(t('card.added', { name: product.name }));
+    if (added) toast.success(t('card.added', { name: product.name }));
   };
 
   const go = (delta: number) => setImageIndex((i) => (i + delta + images.length) % images.length);

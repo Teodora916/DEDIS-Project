@@ -87,5 +87,28 @@
     "previousImage": "Prethodna slika",
     "nextImage": "Sledeća slika",
     "showImage": "Prikaži sliku {{n}}"
+  },
+  "cart": {
+    "title": "Vaša korpa",
+    "subtitle_one": "{{count}} proizvod, cene sadrže PDV.",
+    "subtitle_few": "{{count}} proizvoda, cene sadrže PDV.",
+    "subtitle_other": "{{count}} proizvoda, cene sadrže PDV.",
+    "emptyTitle": "Vaša korpa je prazna",
+    "emptyText": "Još niste dodali nijedan proizvod. Pogledajte prodavnicu ili neka vam kalkulator nešto preporuči.",
+    "continueShopping": "Nastavi kupovinu",
+    "clear": "Isprazni korpu",
+    "confirmClear": "Ukloniti sve proizvode iz korpe?",
+    "unitPrice": "{{price}} po komadu",
+    "remove": "Ukloni {{name}}",
+    "summary": "Pregled porudžbine",
+    "subtotal": "Proizvodi",
+    "shipping": "Dostava",
+    "free": "Besplatna",
+    "freeShippingHint": "Dodajte još {{amount}} za besplatnu dostavu.",
+    "total": "Ukupno",
+    "vatIncluded": "Uključen PDV od {{amount}}",
+    "fixStock": "Za neke proizvode nema dovoljno na stanju. Smanjite količinu da biste nastavili.",
+    "checkout": "Nastavi na plaćanje",
+    "loginToCheckout": "Prijavite se za plaćanje"
   }
 }

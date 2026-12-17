@@ -94,6 +94,10 @@ builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 
+// Cart (FR-09)
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<ICartService, CartService>();
+
 // Calculators (FR-01 to FR-03, FR-06)
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();
 builder.Services.AddScoped<ILedCalculatorService, LedCalculatorService>();

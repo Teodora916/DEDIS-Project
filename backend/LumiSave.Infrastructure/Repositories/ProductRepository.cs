@@ -73,6 +73,12 @@ public class ProductRepository : GenericRepository<Product>, IProductRepository
     public async Task<Product?> GetDetailsBySlugAsync(string slug, CancellationToken ct = default)
         => await WithListData().FirstOrDefaultAsync(p => p.Slug == slug, ct);
 
+    public async Task<IReadOnlyList<Product>> GetActiveByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
+    {
+        var list = ids.Distinct().ToList();
+        return await _dbSet.AsNoTracking().Where(p => list.Contains(p.Id)).ToListAsync(ct);
+    }
+
     /// <summary>Makes user input literal inside an ILIKE pattern (escape character: backslash).</summary>
     private static string EscapeLike(string value)
         => value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");

@@ -40,6 +40,9 @@ public interface IProductRepository : IRepository<Product>
     /// <summary>An active product with category and reviews, or null.</summary>
     Task<Product?> GetDetailsBySlugAsync(string slug, CancellationToken ct = default);
 
+    /// <summary>The active products among the given ids (unknown or inactive ids are left out).</summary>
+    Task<IReadOnlyList<Product>> GetActiveByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
+
     /// <summary>Active LED products that replace the given bulb, closest old wattage first.</summary>
     Task<IReadOnlyList<Product>> GetLedReplacementsAsync(string bulbType, int wattageOld, int take, CancellationToken ct = default);
 

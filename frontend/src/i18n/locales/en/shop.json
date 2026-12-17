@@ -87,5 +87,28 @@
     "previousImage": "Previous image",
     "nextImage": "Next image",
     "showImage": "Show image {{n}}"
+  },
+  "cart": {
+    "title": "Your cart",
+    "subtitle_one": "{{count}} item, prices include VAT.",
+    "subtitle_few": "{{count}} items, prices include VAT.",
+    "subtitle_other": "{{count}} items, prices include VAT.",
+    "emptyTitle": "Your cart is empty",
+    "emptyText": "You have not added any products yet. Browse the shop or let a calculator recommend some.",
+    "continueShopping": "Continue shopping",
+    "clear": "Empty the cart",
+    "confirmClear": "Remove all products from the cart?",
+    "unitPrice": "{{price}} each",
+    "remove": "Remove {{name}}",
+    "summary": "Order summary",
+    "subtotal": "Products",
+    "shipping": "Delivery",
+    "free": "Free",
+    "freeShippingHint": "Add {{amount}} more for free delivery.",
+    "total": "Total",
+    "vatIncluded": "Includes VAT of {{amount}}",
+    "fixStock": "Some products do not have enough stock. Lower the quantity to continue.",
+    "checkout": "Proceed to checkout",
+    "loginToCheckout": "Log in to check out"
   }
 }

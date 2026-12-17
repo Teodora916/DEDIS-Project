@@ -172,9 +172,16 @@ export function RecommendedProducts({ products }: { products: ProductListDto[] }
                 variant="secondary"
                 className="h-8 w-8 rounded-lg"
                 aria-label={t('results.addToCart')}
-                onClick={() => {
-                  addItem({ productId: p.id, name: p.name, price: p.price, quantity: 1, imageUrl: p.imageUrl ?? undefined });
-                  toast.success(t('results.addedToCart', { name: p.name }));
+                onClick={async () => {
+                  const added = await addItem({
+                    productId: p.id,
+                    name: p.name,
+                    price: p.price,
+                    quantity: 1,
+                    slug: p.slug,
+                    imageUrl: p.imageUrl ?? undefined,
+                  });
+                  if (added) toast.success(t('results.addedToCart', { name: p.name }));
                 }}
               >
                 <ShoppingCart className="w-4 h-4" />

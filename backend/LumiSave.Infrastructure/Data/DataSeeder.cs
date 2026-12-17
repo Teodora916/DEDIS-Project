@@ -443,7 +443,11 @@ public static class DataSeeder
             Decimal(SettingKeys.RedLowRate, t.Red.LowRate, "Red zone, dual tariff, lower (night) rate in RSD/kWh"),
             Decimal(SettingKeys.RedSingleRate, t.Red.SingleRate, "Red zone, single tariff rate in RSD/kWh"),
             Decimal(SettingKeys.FixedChargePerKw, t.FixedChargePerKw, "Monthly charge per kW of approved power (RSD)"),
-            Decimal(SettingKeys.MeteringPointFeeRsd, t.MeteringPointFeeRsd, "Monthly metering point fee (RSD)")
+            Decimal(SettingKeys.MeteringPointFeeRsd, t.MeteringPointFeeRsd, "Monthly metering point fee (RSD)"),
+            Decimal(SettingKeys.ShippingCostRsd, ShopPricing.Default.ShippingCostRsd, "Delivery cost per order (RSD)"),
+            Decimal(SettingKeys.FreeShippingThresholdRsd, ShopPricing.Default.FreeShippingThresholdRsd,
+                "Order subtotal from which delivery is free (RSD)"),
+            Decimal(SettingKeys.VatRate, ShopPricing.Default.VatRate, "VAT rate included in product prices (0.20 = 20 %)")
         };
 
         var existing = await context.SystemSettings.ToListAsync();

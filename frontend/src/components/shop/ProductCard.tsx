@@ -18,16 +18,17 @@ export const ProductCard = memo(function ProductCard({ product }: { product: Pro
   const outOfStock = product.stockQuantity <= 0;
   const onSale = product.compareAtPrice !== null && product.compareAtPrice > product.price;
 
-  const handleAddToCart = (e: MouseEvent) => {
+  const handleAddToCart = async (e: MouseEvent) => {
     e.preventDefault(); // the whole card is a link
-    addItem({
+    const added = await addItem({
       productId: product.id,
       name: product.name,
       price: product.price,
       quantity: 1,
+      slug: product.slug,
       imageUrl: product.imageUrl ?? undefined,
     });
-    toast.success(t('card.added', { name: product.name }));
+    if (added) toast.success(t('card.added', { name: product.name }));
   };
 
   return (

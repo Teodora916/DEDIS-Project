@@ -19,6 +19,9 @@ public interface ISystemSettingService
 
     /// <summary>Tariff and CO2 factor for display in the calculators.</summary>
     Task<TariffInfoDto> GetTariffInfoAsync(CancellationToken ct = default);
+
+    /// <summary>Delivery cost, free-delivery threshold and VAT rate (falls back to the defaults per value).</summary>
+    Task<ShopPricing> GetShopPricingAsync(CancellationToken ct = default);
 }
 
 public class SystemSettingService : ISystemSettingService
@@ -53,6 +56,15 @@ public class SystemSettingService : ISystemSettingService
         setting.UpdatedAt = DateTime.UtcNow;
         await _repo.UpdateAsync(setting, ct);
         return setting.ToDto();
+    }
+
+    public async Task<ShopPricing> GetShopPricingAsync(CancellationToken ct = default)
+    {
+        var d = ShopPricing.Default;
+        return new ShopPricing(
+            await GetDecimalAsync(SettingKeys.ShippingCostRsd, d.ShippingCostRsd, ct),
+            await GetDecimalAsync(SettingKeys.FreeShippingThresholdRsd, d.FreeShippingThresholdRsd, ct),
+            await GetDecimalAsync(SettingKeys.VatRate, d.VatRate, ct));
     }
 
     public async Task<decimal> GetDecimalAsync(string key, decimal defaultValue, CancellationToken ct = default)

@@ -1,6 +1,6 @@
 namespace LumiSave.Application.Calculation;
 
-/// <summary>Keys of the calculation parameters stored in the SystemSettings table.</summary>
+/// <summary>Keys of the parameters stored in the SystemSettings table (editable by the admin, FR-18).</summary>
 public static class SettingKeys
 {
     public const string Co2FactorKgPerKwh = "Co2FactorKgPerKwh";
@@ -20,6 +20,10 @@ public static class SettingKeys
 
     public const string FixedChargePerKw = "Eps.FixedChargePerKw";
     public const string MeteringPointFeeRsd = "Eps.MeteringPointFeeRsd";
+
+    public const string ShippingCostRsd = "Shop.ShippingCostRsd";
+    public const string FreeShippingThresholdRsd = "Shop.FreeShippingThresholdRsd";
+    public const string VatRate = "Shop.VatRate";
 
     public const decimal DefaultCo2FactorKgPerKwh = 0.417m;
 }
