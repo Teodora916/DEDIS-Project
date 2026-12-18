@@ -3,11 +3,13 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using LumiSave.API.Middleware;
 using LumiSave.Application;
+using LumiSave.Application.Interfaces;
 using LumiSave.Application.Services;
 using LumiSave.Domain.Entities;
 using LumiSave.Domain.Interfaces;
 using LumiSave.Infrastructure.Data;
 using LumiSave.Infrastructure.Repositories;
+using LumiSave.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -105,6 +107,13 @@ builder.Services.AddScoped<IWishlistService, WishlistService>();
 // Reviews
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+
+// Orders and Stripe checkout (test mode only, NFR-03)
+builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection(StripeOptions.Section));
+builder.Services.AddSingleton(new CheckoutUrls(builder.Configuration["Frontend:BaseUrl"] ?? "http://localhost:5173"));
+builder.Services.AddScoped<IStripeService, StripeService>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 // Calculators (FR-01 to FR-03, FR-06)
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();

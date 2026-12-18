@@ -27,6 +27,10 @@ services:
     environment:
       - ConnectionStrings__Default=Host=postgres;Port=5432;Database=${POSTGRES_DB:-lumisave_dev};Username=${POSTGRES_USER:-lumisave};Password=${POSTGRES_PASSWORD:-lumisave123}
       - Jwt__Key=${JWT_KEY:-dev-only-secret-key-change-me-0123456789abcdef}
+      # Stripe test mode only; keys come from .env and are never committed
+      - Stripe__SecretKey=${STRIPE_SECRET_KEY:-}
+      - Stripe__WebhookSecret=${STRIPE_WEBHOOK_SECRET:-}
+      - Frontend__BaseUrl=${FRONTEND_BASE_URL:-http://localhost:5173}
       - ASPNETCORE_ENVIRONMENT=Development
       - DOTNET_USE_POLLING_FILE_WATCHER=true
       # No browser exists inside the container; stop dotnet watch from trying to open Swagger

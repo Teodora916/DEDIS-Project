@@ -12,6 +12,8 @@ import { ShopPage } from '../pages/shop/ShopPage';
 import { ProductDetailPage } from '../pages/shop/ProductDetailPage';
 import { CartPage } from '../pages/cart/CartPage';
 import { WishlistPage } from '../pages/shop/WishlistPage';
+import { CheckoutPage } from '../pages/checkout/CheckoutPage';
+import { CheckoutSuccessPage } from '../pages/checkout/CheckoutSuccessPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 // Routes are added phase by phase; anything not ported yet falls through to ComingSoonPage.
@@ -27,6 +29,22 @@ export const router = createBrowserRouter([
       { path: 'shop', element: <ShopPage /> },
       { path: 'shop/:slug', element: <ProductDetailPage /> },
       { path: 'cart', element: <CartPage /> },
+      {
+        path: 'checkout',
+        element: (
+          <ProtectedRoute>
+            <CheckoutPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'checkout/success',
+        element: (
+          <ProtectedRoute>
+            <CheckoutSuccessPage />
+          </ProtectedRoute>
+        ),
+      },
       {
         path: 'wishlist',
         element: (
