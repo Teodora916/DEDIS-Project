@@ -92,3 +92,23 @@ Each section is optional.
 * 10-year projection: cumulative cost without the upgrade (today's bill × years) and with it (the investment
   in year 0 plus the lower bill).
 * Amounts are rounded to 2 decimals when the result is built; intermediate values keep full precision.
+
+## Shop totals
+
+`Application/Calculation/OrderTotals.cs`, used by the cart, the checkout and the Stripe session.
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| `Shop.ShippingCostRsd` | 490 | Delivery price |
+| `Shop.FreeShippingThresholdRsd` | 5,000 | Delivery is free when the products cost at least this much |
+| `Shop.VatRate` | 0.20 | VAT rate; catalogue prices already include it |
+
+* `SubTotal` = Σ unit price × quantity (prices from the catalogue at the moment of calculation).
+* `ShippingCost` = 0 if the cart is empty or `SubTotal ≥ threshold`, otherwise the delivery price.
+* `Total` = `SubTotal + ShippingCost`. VAT is not added: the VAT contained in the total is
+  `Total × rate / (1 + rate)`, rounded to 2 decimals, and is shown as "includes VAT".
+* Stripe receives the same amounts in para (RSD × 100), and the webhook accepts a payment only when the
+  collected amount equals the order total.
+
+Example: 2 × 590 + 1 × 690 = 1,870 RSD, below 5,000, so delivery is 490 RSD; total 2,360 RSD, of which
+VAT 2,360 × 0.2 / 1.2 = 393.33 RSD.

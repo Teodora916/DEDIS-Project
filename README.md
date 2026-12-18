@@ -10,6 +10,7 @@ Project for the course *Data Engineering and Distributed Information Systems* (D
 | Client | React 19, Vite, TypeScript, Tailwind CSS, TanStack Query, Zustand, i18next (English, Serbian) |
 | API | ASP.NET Core Web API on .NET 10, Clean Architecture (Domain, Application, Infrastructure, API) |
 | Database | PostgreSQL 18, Entity Framework Core 10 + Npgsql |
+| Payments, email | Stripe Checkout (test mode only), SMTP through MailKit (Mailpit locally) |
 | Delivery | Docker + Docker Compose |
 
 ## Run locally
@@ -17,7 +18,7 @@ Project for the course *Data Engineering and Distributed Information Systems* (D
 Requirements: Docker Desktop.
 
 ```bash
-cp .env.example .env      # optional, defaults work for local development
+cp .env.example .env      # defaults work; Stripe keys are needed only for payments
 docker compose up --build
 ```
 
@@ -27,6 +28,7 @@ docker compose up --build
 | API (Swagger) | http://localhost:5000/swagger |
 | Health check | http://localhost:5000/api/health |
 | PostgreSQL | localhost:5434 |
+| Mailpit (every email the API sends) | http://localhost:8025 |
 
 Without Docker: start PostgreSQL, then `dotnet run --project backend/LumiSave.API` and `cd frontend && npm install && npm run dev`.
 
@@ -65,14 +67,53 @@ The rules and default prices are in [docs/calculation-rules.md](docs/calculation
 Client pages: `/calculator/led`, `/calculator/smarthome`. Logged-in users can save a calculation and download it
 as a PDF report (FR-07); saved calculations are listed on `/account`, where they can be reopened or deleted.
 
+## Shop (sprint 3)
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /api/products` | Catalogue: search, category, price, type, protocol, in stock, sorting, paging (FR-08) |
+| `GET /api/products/{id}`, `GET /api/products/slug/{slug}` | Product detail |
+| `GET /api/categories`, `GET /api/categories/{slug}` | Active categories with product counts |
+| `GET/DELETE /api/cart`, `POST /api/cart/items`, `PUT/DELETE /api/cart/items/{productId}` | Server cart of the logged-in user (FR-09) |
+| `POST /api/cart/merge` | Adds the guest cart from the browser after login, clamped to stock |
+| `POST /api/cart/preview` | Prices a guest cart without storing it (anonymous) |
+| `GET /api/wishlist`, `POST /api/wishlist/items`, `DELETE /api/wishlist/items/{productId}` | Wishlist (JWT) |
+| `GET /api/products/{id}/reviews` | Reviews with average and distribution (public; with a JWT also the caller's own review) |
+| `POST /api/products/{id}/reviews`, `DELETE …/reviews/{reviewId}` | Write one review per product, delete your own (admin: any) |
+| `POST /api/orders/checkout` | Pending order from the cart + Stripe Checkout session; returns the payment page URL |
+| `GET /api/orders`, `GET /api/orders/{id}` | The user's orders and one order with its payment |
+| `POST /api/webhooks/stripe` | Stripe webhook; the only place where an order becomes `Paid` (NFR-04) |
+
+Prices include 20 % VAT; delivery costs 490 RSD and is free from 5,000 RSD. All three are settings
+(`Shop.*` in `SystemSettings`), and the cart, the checkout and Stripe use the same calculation
+([docs/calculation-rules.md](docs/calculation-rules.md#shop-totals)). After a verified payment the webhook
+records the `StripeTransaction`, takes the items out of stock, empties the cart and emails a confirmation. The flow is drawn in [docs/sequence-checkout-payment.md](docs/sequence-checkout-payment.md).
+
+Client pages: `/shop`, `/shop/:slug` (with reviews), `/cart`, `/wishlist`, `/checkout`, `/checkout/success`,
+`/orders`, `/orders/:id`.
+
+### Paying in test mode
+
+Only Stripe **test** keys are accepted (`sk_test_…`); no real money is involved.
+
+1. Put `STRIPE_SECRET_KEY` (Stripe dashboard → test mode → API keys) in `.env`.
+2. Forward webhooks to the local API with the [Stripe CLI](https://docs.stripe.com/stripe-cli) and copy the
+   printed `whsec_…` secret to `STRIPE_WEBHOOK_SECRET` in `.env`:
+   ```bash
+   stripe listen --forward-to localhost:5000/api/webhooks/stripe
+   ```
+3. `docker compose up -d api` to reload the variables, then pay with card `4242 4242 4242 4242`, any future
+   expiry date and any CVC. The confirmation email appears in Mailpit (http://localhost:8025).
+
 ## Tests
 
 ```bash
 dotnet test backend/LumiSave.sln
 ```
 
-`LumiSave.Tests` (xUnit) checks the EPS bill against sample bills for all three zones (single and dual tariff)
-and both calculators.
+`LumiSave.Tests` (xUnit) checks the EPS bill against sample bills for all three zones (single and dual tariff),
+both calculators, order totals (VAT included, delivery threshold), the RSD amounts sent to Stripe and the
+confirmation email (content and HTML encoding).
 
 ## Database
 
@@ -96,6 +137,7 @@ Running the API outside Docker needs a JWT key:
 * [Architecture](docs/architecture.md)
 * [Calculation rules](docs/calculation-rules.md)
 * [Sequence diagram: registration](docs/sequence-register-login.md)
+* [Sequence diagram: checkout and payment](docs/sequence-checkout-payment.md)
 * [Design patterns](docs/design-patterns.md)
 
 ## Repository layout

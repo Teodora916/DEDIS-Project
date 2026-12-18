@@ -31,7 +31,7 @@ flowchart LR
 | `LumiSave.Application` | Use cases (services), DTOs, validation | Domain |
 | `LumiSave.Infrastructure` | EF Core `AppDbContext`, entity configurations, repositories, seed data, external clients | Application, Domain |
 | `LumiSave.API` | Controllers, middleware, authentication, OpenAPI, dependency-injection wiring | all |
-| `LumiSave.Tests` | xUnit tests of the calculation rules | Application |
+| `LumiSave.Tests` | xUnit tests of the calculation rules, order totals and emails | Application |
 
 Dependencies point inward: business rules never reference ASP.NET Core
 controllers or a concrete database.
@@ -90,6 +90,54 @@ flowchart LR
   calculators), call the API through TanStack Query and render results, the EPS bill before and after, and a
   10-year projection. The PDF report (FR-07) is created in the browser (`html2canvas` + `jsPDF`) from an
   off-screen report component, only for logged-in users.
+
+## Shop
+
+```mermaid
+flowchart LR
+    subgraph Controllers
+        PC["Products / Categories"]
+        CC["Cart"]
+        WC["Wishlist"]
+        RC["Reviews"]
+        OC["Orders"]
+        HC["Webhooks"]
+    end
+    CC --> CS["CartService"]
+    OC --> OS["OrderService"]
+    HC --> WS["WebhookService"]
+    CS --> T["OrderTotals<br/>(Shop.* settings)"]
+    OS --> T
+    OS --> ST["IStripeService"]
+    WS --> ST
+    WS --> UoW["IUnitOfWork<br/>(one DB transaction)"]
+    WS --> EM["IEmailService"]
+    ST -.-> Stripe["Stripe API"]
+    EM -.-> SMTP["SMTP / Mailpit"]
+```
+
+* **Catalogue (FR-08).** Read-only queries with filters, sorting and paging; search uses `ILIKE` with the
+  user's input escaped. Inactive products and categories are hidden by EF Core query filters everywhere.
+* **Cart (FR-09).** Guests keep the cart in the browser (Zustand, persisted) and see prices from
+  `POST /api/cart/preview`. At login the browser cart is merged into the server cart once; afterwards every
+  change goes to the server and the browser mirrors the returned cart. Prices always come from the
+  catalogue, quantities never exceed stock.
+* **One price calculation.** `OrderTotals` (pure, unit tested) computes subtotal, delivery and the VAT
+  contained in the price from the `Shop.*` settings. The cart page, the checkout and the Stripe session use
+  it, so the customer pays exactly what the cart showed.
+* **Wishlist and reviews.** A user reviews a product once; a review is a verified purchase when the user has a
+  paid order containing the product. Unapproved reviews are hidden by a query filter, also from averages.
+* **Checkout and payment (NFR-03, NFR-04).** Checkout stores a `Pending` order with a price
+  snapshot per item and opens a Stripe Checkout session for exactly the order total (delivery as a shipping
+  rate). The redirect back to `/checkout/success` proves nothing: that page waits until the webhook has
+  confirmed the payment. The webhook verifies Stripe's signature (400 otherwise), checks the amount,
+  and in one transaction stores the `StripeTransaction`, marks the order `Paid`, takes the items out of
+  stock and empties the cart; then it sends the confirmation email. A repeated event is skipped
+  (unique `StripeEventId`, and only a `Pending` order can become `Paid`). An expired session cancels its
+  order. Any other failure answers 500, so Stripe retries. Sequence:
+  [sequence-checkout-payment.md](sequence-checkout-payment.md).
+* **Secrets.** Stripe keys and SMTP credentials come from environment variables (`.env`, never committed);
+  `StripeService` refuses anything but test-mode keys.
 
 ## Database schema
 
