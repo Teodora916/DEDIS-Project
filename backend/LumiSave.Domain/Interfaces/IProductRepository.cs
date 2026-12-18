@@ -48,4 +48,10 @@ public interface IProductRepository : IRepository<Product>
 
     /// <summary>Active smart devices of one smart-home category (SmartPlug, Thermostat, ...).</summary>
     Task<IReadOnlyList<Product>> GetSmartDevicesByCategoryAsync(string smartHomeCategory, int take, CancellationToken ct = default);
+
+    /// <summary>
+    /// Takes sold items out of stock in one UPDATE (also for inactive products). Returns false when there was not
+    /// enough stock; the stock is then set to zero.
+    /// </summary>
+    Task<bool> DecreaseStockAsync(Guid productId, int quantity, CancellationToken ct = default);
 }

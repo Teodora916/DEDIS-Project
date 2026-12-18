@@ -79,6 +79,23 @@ public class ProductRepository : GenericRepository<Product>, IProductRepository
         return await _dbSet.AsNoTracking().Where(p => list.Contains(p.Id)).ToListAsync(ct);
     }
 
+    public async Task<bool> DecreaseStockAsync(Guid productId, int quantity, CancellationToken ct = default)
+    {
+        var products = _dbSet.IgnoreQueryFilters().Where(p => p.Id == productId);
+        var updated = await products
+            .Where(p => p.StockQuantity >= quantity)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.StockQuantity, p => p.StockQuantity - quantity)
+                .SetProperty(p => p.UpdatedAt, DateTime.UtcNow), ct);
+        if (updated == 1) return true;
+
+        // Sold more than was left (two customers paid for the last pieces at once)
+        await products.ExecuteUpdateAsync(s => s
+            .SetProperty(p => p.StockQuantity, 0)
+            .SetProperty(p => p.UpdatedAt, DateTime.UtcNow), ct);
+        return false;
+    }
+
     /// <summary>Makes user input literal inside an ILIKE pattern (escape character: backslash).</summary>
     private static string EscapeLike(string value)
         => value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");

@@ -31,6 +31,13 @@ public class ConflictException : BusinessException
         : base(message, 409) { }
 }
 
+/// <summary>A webhook whose signature does not verify: rejected with 400 so it is never processed.</summary>
+public class WebhookSignatureException : BusinessException
+{
+    public WebhookSignatureException(string message = "Invalid webhook signature.")
+        : base(message, 400) { }
+}
+
 public class ValidationException : BusinessException
 {
     public IEnumerable<string> Errors { get; }

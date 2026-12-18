@@ -15,4 +15,7 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
             .Include(o => o.Items).ThenInclude(i => i.Product)
             .AsSplitQuery()
             .FirstOrDefaultAsync(o => o.Id == orderId, ct);
+
+    public async Task<Order?> GetWithItemsAsync(Guid orderId, CancellationToken ct = default)
+        => await _dbSet.Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == orderId, ct);
 }

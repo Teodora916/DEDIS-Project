@@ -114,6 +114,9 @@ builder.Services.AddSingleton(new CheckoutUrls(builder.Configuration["Frontend:B
 builder.Services.AddScoped<IStripeService, StripeService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IStripeTransactionRepository, StripeTransactionRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IWebhookService, WebhookService>();
 
 // Calculators (FR-01 to FR-03, FR-06)
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();

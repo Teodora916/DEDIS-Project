@@ -1,4 +1,5 @@
 using LumiSave.Application.Interfaces;
+using LumiSave.Domain.Exceptions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Stripe;
@@ -88,8 +89,59 @@ public class StripeService : IStripeService
         return new StripeCheckoutSession(session.Id, session.Url);
     }
 
+    public StripeWebhookEvent ParseWebhookEvent(string payload, string signatureHeader)
+    {
+        if (string.IsNullOrWhiteSpace(_options.WebhookSecret))
+        {
+            _logger.LogError("Stripe:WebhookSecret is not set, so no webhook can be verified. Add STRIPE_WEBHOOK_SECRET to .env.");
+            throw new WebhookSignatureException("Webhook secret is not configured.");
+        }
+        if (string.IsNullOrWhiteSpace(signatureHeader))
+            throw new WebhookSignatureException("Missing Stripe-Signature header.");
+
+        Event stripeEvent;
+        try
+        {
+            // Checks the HMAC signature and rejects events older than five minutes (replays)
+            stripeEvent = EventUtility.ConstructEvent(payload, signatureHeader, _options.WebhookSecret,
+                throwOnApiVersionMismatch: false);
+        }
+        catch (StripeException ex)
+        {
+            throw new WebhookSignatureException($"Invalid Stripe signature: {ex.Message}");
+        }
+
+        var session = stripeEvent.Data?.Object is Session s
+            ? new StripeSessionData(
+                s.Id,
+                s.Metadata?.GetValueOrDefault("order_id") ?? s.ClientReferenceId,
+                s.PaymentIntentId,
+                s.PaymentStatus,
+                s.AmountTotal,
+                s.Currency,
+                s.CustomerDetails?.Email ?? s.CustomerEmail)
+            : null;
+
+        return new StripeWebhookEvent(stripeEvent.Id, stripeEvent.Type, session);
+    }
+
+    public async Task<string?> GetReceiptUrlAsync(string paymentIntentId, CancellationToken ct = default)
+    {
+        try
+        {
+            var intent = await new PaymentIntentService(Client).GetAsync(paymentIntentId,
+                new PaymentIntentGetOptions { Expand = ["latest_charge"] }, cancellationToken: ct);
+            return intent.LatestCharge?.ReceiptUrl;
+        }
+        catch (StripeException ex)
+        {
+            _logger.LogWarning("Receipt for payment {PaymentIntentId} could not be fetched: {Message}", paymentIntentId, ex.Message);
+            return null;
+        }
+    }
+
     /// <summary>RSD has two decimal places in Stripe, so amounts are sent in para (1 RSD = 100).</summary>
-    public static long ToMinorUnits(decimal amount) => (long)Math.Round(amount * 100m, MidpointRounding.AwayFromZero);
+    private static long ToMinorUnits(decimal amount) => IStripeService.ToMinorUnits(amount);
 
     private StripeClient Client => _client ??= CreateClient();
 
