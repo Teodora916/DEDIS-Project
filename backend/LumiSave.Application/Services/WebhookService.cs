@@ -1,7 +1,9 @@
+using LumiSave.Application.Emails;
 using LumiSave.Application.Interfaces;
 using LumiSave.Domain.Entities;
 using LumiSave.Domain.Enums;
 using LumiSave.Domain.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 
 namespace LumiSave.Application.Services;
@@ -23,6 +25,9 @@ public class WebhookService : IWebhookService
     private readonly IProductRepository _products;
     private readonly ICartRepository _cart;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEmailService _email;
+    private readonly UserManager<ApplicationUser> _users;
+    private readonly CheckoutUrls _urls;
     private readonly ILogger<WebhookService> _logger;
 
     public WebhookService(
@@ -32,6 +37,9 @@ public class WebhookService : IWebhookService
         IProductRepository products,
         ICartRepository cart,
         IUnitOfWork unitOfWork,
+        IEmailService email,
+        UserManager<ApplicationUser> users,
+        CheckoutUrls urls,
         ILogger<WebhookService> logger)
     {
         _stripe = stripe;
@@ -40,6 +48,9 @@ public class WebhookService : IWebhookService
         _products = products;
         _cart = cart;
         _unitOfWork = unitOfWork;
+        _email = email;
+        _users = users;
+        _urls = urls;
         _logger = logger;
     }
 
@@ -131,6 +142,12 @@ public class WebhookService : IWebhookService
         }, ct);
 
         _logger.LogInformation("Order {OrderId} paid ({Total} RSD), Stripe event {EventId}", order.Id, order.TotalAmount, eventId);
+
+        // Only after the payment is stored: a mail problem must not undo it, and a retried event never resends it
+        var user = await _users.FindByIdAsync(order.UserId.ToString());
+        var to = user?.Email ?? session.CustomerEmail;
+        if (to is not null)
+            await _email.SendAsync(EmailTemplates.OrderConfirmation(order, to, _urls.Order(order.Id)), ct);
     }
 
     private async Task CancelAsync(StripeSessionData session, CancellationToken ct)

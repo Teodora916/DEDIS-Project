@@ -31,6 +31,11 @@ services:
       - Stripe__SecretKey=${STRIPE_SECRET_KEY:-}
       - Stripe__WebhookSecret=${STRIPE_WEBHOOK_SECRET:-}
       - Frontend__BaseUrl=${FRONTEND_BASE_URL:-http://localhost:5173}
+      # Mailpit catches every email locally (http://localhost:8025); set EMAIL_* in .env for a real server
+      - Email__Host=${EMAIL_HOST:-mailpit}
+      - Email__Port=${EMAIL_PORT:-1025}
+      - Email__Username=${EMAIL_USERNAME:-}
+      - Email__Password=${EMAIL_PASSWORD:-}
       - ASPNETCORE_ENVIRONMENT=Development
       - DOTNET_USE_POLLING_FILE_WATCHER=true
       # No browser exists inside the container; stop dotnet watch from trying to open Swagger
@@ -52,6 +57,16 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # Local SMTP server that keeps every email: inbox at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
 
   frontend:
     build:

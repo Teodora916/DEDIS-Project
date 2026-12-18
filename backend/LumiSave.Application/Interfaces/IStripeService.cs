@@ -52,4 +52,5 @@ public record CheckoutUrls(string FrontendBaseUrl)
 {
     public string Success(Guid orderId) => $"{FrontendBaseUrl.TrimEnd('/')}/checkout/success?order={orderId}";
     public string Cancel => $"{FrontendBaseUrl.TrimEnd('/')}/checkout?cancelled=1";
+    public string Order(Guid orderId) => $"{FrontendBaseUrl.TrimEnd('/')}/orders/{orderId}";
 }

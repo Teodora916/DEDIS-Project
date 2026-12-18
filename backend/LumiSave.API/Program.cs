@@ -118,6 +118,10 @@ builder.Services.AddScoped<IStripeTransactionRepository, StripeTransactionReposi
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IWebhookService, WebhookService>();
 
+// Email (TB-8): Mailpit locally, any SMTP server in production
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.Section));
+builder.Services.AddScoped<IEmailService, EmailService>();
+
 // Calculators (FR-01 to FR-03, FR-06)
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();
 builder.Services.AddScoped<ILedCalculatorService, LedCalculatorService>();
