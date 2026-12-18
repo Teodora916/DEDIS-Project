@@ -33,8 +33,21 @@ public static class OrderMappings
             UnitPrice = i.UnitPrice,
             TotalPrice = i.TotalPrice
         }).ToList();
+        dto.Payment = o.StripeTransaction is { } t
+            ? new OrderPaymentDto
+            {
+                PaidAt = t.CreatedAt,
+                Amount = t.Amount,
+                ReceiptUrl = t.ReceiptUrl,
+                RefundedAmount = t.RefundedAmount,
+                RefundedAt = t.RefundedAt
+            }
+            : null;
         return dto;
     }
+
+    /// <summary>Expects Items to be loaded (for the item count).</summary>
+    public static OrderSummaryDto ToSummaryDto(this Order o) => FillSummary(o, new OrderSummaryDto());
 
     private static T FillSummary<T>(Order o, T dto) where T : OrderSummaryDto
     {

@@ -1,4 +1,5 @@
 using LumiSave.API.Extensions;
+using LumiSave.Application.DTOs.Common;
 using LumiSave.Application.DTOs.Orders;
 using LumiSave.Application.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -20,6 +21,10 @@ public class OrdersController : ControllerBase
     [HttpPost("checkout")]
     public async Task<ActionResult<CheckoutSessionDto>> Checkout([FromBody] CheckoutDto dto, CancellationToken ct)
         => Ok(await _orders.CheckoutAsync(User.GetUserId(), dto, ct));
+
+    [HttpGet]
+    public async Task<ActionResult<PagedResultDto<OrderSummaryDto>>> GetMine([FromQuery] OrderQueryDto query, CancellationToken ct)
+        => Ok(await _orders.GetMineAsync(User.GetUserId(), query, ct));
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<OrderDetailDto>> Get(Guid id, CancellationToken ct)

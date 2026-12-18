@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import type { PagedResult } from './products';
 
 export const ORDER_STATUSES = [
   'Pending',
@@ -62,9 +63,22 @@ export interface OrderDetailDto extends OrderSummaryDto {
   shippingPhone: string;
   notes: string | null;
   items: OrderItemDto[];
+  /** Set once the Stripe webhook has confirmed the payment. */
+  payment: OrderPaymentDto | null;
 }
+
+export interface OrderPaymentDto {
+  paidAt: string;
+  amount: number;
+  receiptUrl: string | null;
+  refundedAmount: number | null;
+  refundedAt: string | null;
+}
+
+export const ORDERS_PAGE_SIZE = 10;
 
 export const ordersApi = {
   checkout: (input: CheckoutInput) => apiClient.post<CheckoutSessionDto>('/api/orders/checkout', input),
+  getMine: (page = 1) => apiClient.get<PagedResult<OrderSummaryDto>>(`/api/orders?page=${page}&pageSize=${ORDERS_PAGE_SIZE}`),
   get: (id: string) => apiClient.get<OrderDetailDto>(`/api/orders/${id}`, { silentError: true }),
 };

@@ -1,4 +1,5 @@
 using LumiSave.Application.Calculation;
+using LumiSave.Application.DTOs.Common;
 using LumiSave.Application.DTOs.Orders;
 using LumiSave.Application.Interfaces;
 using LumiSave.Application.Mappings;
@@ -18,6 +19,9 @@ namespace LumiSave.Application.Services;
 public interface IOrderService
 {
     Task<CheckoutSessionDto> CheckoutAsync(Guid userId, CheckoutDto dto, CancellationToken ct = default);
+
+    /// <summary>The user's order history, newest first, without abandoned checkouts.</summary>
+    Task<PagedResultDto<OrderSummaryDto>> GetMineAsync(Guid userId, OrderQueryDto query, CancellationToken ct = default);
 
     /// <summary>One of the user's own orders; someone else's order is reported as not found.</summary>
     Task<OrderDetailDto> GetAsync(Guid userId, Guid orderId, CancellationToken ct = default);
@@ -124,6 +128,18 @@ public class OrderService : IOrderService
         await _orders.UpdateAsync(order, ct);
 
         return new CheckoutSessionDto { OrderId = order.Id, SessionUrl = session.Url };
+    }
+
+    public async Task<PagedResultDto<OrderSummaryDto>> GetMineAsync(Guid userId, OrderQueryDto query, CancellationToken ct = default)
+    {
+        var (items, total) = await _orders.GetPagedByUserAsync(userId, query.Page, query.PageSize, ct);
+        return new PagedResultDto<OrderSummaryDto>
+        {
+            Items = items.Select(o => o.ToSummaryDto()).ToList(),
+            TotalCount = total,
+            Page = query.Page,
+            PageSize = query.PageSize
+        };
     }
 
     public async Task<OrderDetailDto> GetAsync(Guid userId, Guid orderId, CancellationToken ct = default)

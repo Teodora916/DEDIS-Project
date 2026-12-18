@@ -61,6 +61,33 @@
     "cancelledText": "This order was cancelled and nothing was charged. Your cart is unchanged.",
     "backToCart": "Back to cart",
     "notFound": "Order not found",
-    "notFoundText": "The link may be wrong, or the order belongs to another account."
+    "notFoundText": "The link may be wrong, or the order belongs to another account.",
+    "viewOrder": "View order"
+  },
+  "history": {
+    "title": "My orders",
+    "emptyTitle": "No orders yet",
+    "emptyText": "Your orders will appear here after you buy something.",
+    "items_one": "{{count}} item",
+    "items_few": "{{count}} items",
+    "items_other": "{{count}} items"
+  },
+  "detail": {
+    "backToOrders": "Back to my orders",
+    "title": "Order {{number}}",
+    "placed": "Placed on {{date}}",
+    "progress": "Order progress",
+    "items": "Products",
+    "delivery": "Delivery",
+    "notes": "Note",
+    "payment": "Payment",
+    "paidAt": "Paid on {{date}}",
+    "paidWith": "By card through Stripe (test mode).",
+    "receipt": "Stripe receipt",
+    "refunded": "{{amount}} refunded on {{date}}",
+    "notPaid": "Not paid yet.",
+    "pendingNote": "We are waiting for Stripe to confirm the payment. If you left the payment page, this order will be cancelled automatically when the payment session expires.",
+    "cancelledNote": "This order was cancelled. Nothing was charged.",
+    "refundedNote": "This order was refunded. The money goes back to the card it was paid with."
   }
 }

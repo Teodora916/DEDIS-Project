@@ -17,3 +17,12 @@ public class CheckoutValidator : AbstractValidator<CheckoutDto>
         RuleFor(x => x.Notes).MaximumLength(500);
     }
 }
+
+public class OrderQueryValidator : AbstractValidator<OrderQueryDto>
+{
+    public OrderQueryValidator()
+    {
+        RuleFor(x => x.Page).GreaterThanOrEqualTo(1);
+        RuleFor(x => x.PageSize).InclusiveBetween(1, OrderQueryDto.MaxPageSize);
+    }
+}

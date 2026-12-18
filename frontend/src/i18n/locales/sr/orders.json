@@ -61,6 +61,33 @@
     "cancelledText": "Ova porudžbina je otkazana i ništa nije naplaćeno. Korpa je ostala ista.",
     "backToCart": "Nazad u korpu",
     "notFound": "Porudžbina nije pronađena",
-    "notFoundText": "Link je možda pogrešan ili porudžbina pripada drugom nalogu."
+    "notFoundText": "Link je možda pogrešan ili porudžbina pripada drugom nalogu.",
+    "viewOrder": "Pogledaj porudžbinu"
+  },
+  "history": {
+    "title": "Moje porudžbine",
+    "emptyTitle": "Još nemate porudžbina",
+    "emptyText": "Ovde će se pojaviti vaše porudžbine kada nešto kupite.",
+    "items_one": "{{count}} artikal",
+    "items_few": "{{count}} artikla",
+    "items_other": "{{count}} artikala"
+  },
+  "detail": {
+    "backToOrders": "Nazad na moje porudžbine",
+    "title": "Porudžbina {{number}}",
+    "placed": "Naručeno {{date}}",
+    "progress": "Tok porudžbine",
+    "items": "Proizvodi",
+    "delivery": "Dostava",
+    "notes": "Napomena",
+    "payment": "Plaćanje",
+    "paidAt": "Plaćeno {{date}}",
+    "paidWith": "Karticom preko Stripe-a (test režim).",
+    "receipt": "Stripe potvrda o plaćanju",
+    "refunded": "Refundirano {{amount}}, {{date}}",
+    "notPaid": "Još nije plaćeno.",
+    "pendingNote": "Čekamo da Stripe potvrdi uplatu. Ako ste napustili stranicu za plaćanje, porudžbina će biti automatski otkazana kada sesija plaćanja istekne.",
+    "cancelledNote": "Ova porudžbina je otkazana. Ništa nije naplaćeno.",
+    "refundedNote": "Ova porudžbina je refundirana. Novac se vraća na karticu kojom je plaćeno."
   }
 }

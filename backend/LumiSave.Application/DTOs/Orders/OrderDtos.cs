@@ -45,6 +45,25 @@ public class OrderDetailDto : OrderSummaryDto
     public string ShippingPhone { get; set; } = string.Empty;
     public string? Notes { get; set; }
     public List<OrderItemDto> Items { get; set; } = [];
+    /// <summary>Set once the Stripe webhook has confirmed the payment.</summary>
+    public OrderPaymentDto? Payment { get; set; }
+}
+
+public class OrderPaymentDto
+{
+    public DateTime PaidAt { get; set; }
+    public decimal Amount { get; set; }
+    public string? ReceiptUrl { get; set; }
+    public decimal? RefundedAmount { get; set; }
+    public DateTime? RefundedAt { get; set; }
+}
+
+public class OrderQueryDto
+{
+    public const int MaxPageSize = 50;
+
+    public int Page { get; set; } = 1;
+    public int PageSize { get; set; } = 10;
 }
 
 public class OrderItemDto

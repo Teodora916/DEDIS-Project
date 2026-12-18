@@ -90,9 +90,14 @@ export function CheckoutSuccessPage() {
       text={t('success.paidText', { number: order.data.number })}
     >
       <OrderSummary order={order.data} />
-      <Link to="/shop">
-        <Button variant="secondary">{t('success.continueShopping')}</Button>
-      </Link>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link to={`/orders/${order.data.id}`}>
+          <Button>{t('success.viewOrder')}</Button>
+        </Link>
+        <Link to="/shop">
+          <Button variant="secondary">{t('success.continueShopping')}</Button>
+        </Link>
+      </div>
     </State>
   );
 }
