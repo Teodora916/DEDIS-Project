@@ -117,4 +117,62 @@ public class ProductRepository : GenericRepository<Product>, IProductRepository
             .ThenBy(p => p.Price)
             .Take(take)
             .ToListAsync(ct);
+
+    // ----- Administration: inactive products are included (IgnoreQueryFilters) -----
+
+    private IQueryable<Product> AllProducts() => _dbSet.IgnoreQueryFilters();
+
+    public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetAdminPagedAsync(
+        AdminProductQuery q, CancellationToken ct = default)
+    {
+        var query = AllProducts().AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(q.Search))
+        {
+            var pattern = $"%{EscapeLike(q.Search.Trim())}%";
+            query = query.Where(p =>
+                EF.Functions.ILike(p.Name, pattern, "\\") ||
+                EF.Functions.ILike(p.SKU, pattern, "\\") ||
+                (p.Brand != null && EF.Functions.ILike(p.Brand, pattern, "\\")));
+        }
+        if (q.CategoryId.HasValue)
+            query = query.Where(p => p.CategoryId == q.CategoryId.Value);
+        if (q.IsActive.HasValue)
+            query = query.Where(p => p.IsActive == q.IsActive.Value);
+        if (q.LowStockOnly)
+            query = query.Where(p => p.StockQuantity <= p.LowStockThreshold);
+
+        var total = await query.CountAsync(ct);
+        var items = await query
+            .Include(p => p.Category)
+            .OrderBy(p => p.Name).ThenBy(p => p.SKU)
+            .Skip((q.Page - 1) * q.PageSize)
+            .Take(q.PageSize)
+            .ToListAsync(ct);
+        return (items, total);
+    }
+
+    public async Task<Product?> GetAdminDetailsAsync(Guid id, CancellationToken ct = default)
+        => await AllProducts().AsNoTracking().Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id, ct);
+
+    public async Task<Product?> GetForUpdateAsync(Guid id, CancellationToken ct = default)
+        => await AllProducts().FirstOrDefaultAsync(p => p.Id == id, ct);
+
+    public async Task<bool> SlugExistsAsync(string slug, Guid? exceptId = null, CancellationToken ct = default)
+        => await AllProducts().AnyAsync(p => p.Slug == slug && p.Id != exceptId, ct);
+
+    public async Task<bool> SkuExistsAsync(string sku, Guid? exceptId = null, CancellationToken ct = default)
+        => await AllProducts().AnyAsync(p => p.SKU == sku && p.Id != exceptId, ct);
+
+    public async Task<int?> AdjustStockAsync(Guid productId, int change, CancellationToken ct = default)
+    {
+        var product = AllProducts().Where(p => p.Id == productId);
+        var updated = await product
+            .Where(p => p.StockQuantity + change >= 0)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.StockQuantity, p => p.StockQuantity + change)
+                .SetProperty(p => p.UpdatedAt, DateTime.UtcNow), ct);
+        if (updated == 0) return null;
+        return await product.AsNoTracking().Select(p => p.StockQuantity).FirstAsync(ct);
+    }
 }

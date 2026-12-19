@@ -1,7 +1,7 @@
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowLeft, LayoutDashboard, LogOut, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, FolderTree, LayoutDashboard, LogOut, Package, Zap, type LucideIcon } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { authApi } from '@/api/auth';
@@ -10,13 +10,17 @@ import { cn } from '@/lib/utils';
 
 interface AdminLink {
   to: string;
-  labelKey: 'dashboard';
+  labelKey: 'dashboard' | 'products' | 'categories';
   icon: LucideIcon;
   end?: boolean;
 }
 
 /** Sections of the admin panel; each is added when its page is ported. */
-const LINKS: AdminLink[] = [{ to: '/admin', labelKey: 'dashboard', icon: LayoutDashboard, end: true }];
+const LINKS: AdminLink[] = [
+  { to: '/admin', labelKey: 'dashboard', icon: LayoutDashboard, end: true },
+  { to: '/admin/products', labelKey: 'products', icon: Package },
+  { to: '/admin/categories', labelKey: 'categories', icon: FolderTree },
+];
 
 export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation('admin');

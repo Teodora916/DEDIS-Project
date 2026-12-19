@@ -29,6 +29,15 @@ public sealed record ProductQuery(
     bool InStockOnly = false,
     string Sort = ProductSort.Featured);
 
+/// <summary>Filters of the admin product list (FR-14). Inactive products are included unless IsActive says otherwise.</summary>
+public sealed record AdminProductQuery(
+    int Page = 1,
+    int PageSize = 20,
+    string? Search = null,
+    Guid? CategoryId = null,
+    bool? IsActive = null,
+    bool LowStockOnly = false);
+
 public interface IProductRepository : IRepository<Product>
 {
     /// <summary>One page of active products with category and reviews, and the total number of matches.</summary>
@@ -54,4 +63,25 @@ public interface IProductRepository : IRepository<Product>
     /// enough stock; the stock is then set to zero.
     /// </summary>
     Task<bool> DecreaseStockAsync(Guid productId, int quantity, CancellationToken ct = default);
+
+    // Administration: these see inactive products too
+
+    /// <summary>One page of products (active and inactive) with category, ordered by name.</summary>
+    Task<(IReadOnlyList<Product> Items, int TotalCount)> GetAdminPagedAsync(AdminProductQuery query, CancellationToken ct = default);
+
+    /// <summary>A product (active or not) with its category, not tracked.</summary>
+    Task<Product?> GetAdminDetailsAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>A product (active or not), tracked for an update.</summary>
+    Task<Product?> GetForUpdateAsync(Guid id, CancellationToken ct = default);
+
+    Task<bool> SlugExistsAsync(string slug, Guid? exceptId = null, CancellationToken ct = default);
+
+    Task<bool> SkuExistsAsync(string sku, Guid? exceptId = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// Adds <paramref name="change"/> (negative to take away) to the stock in one UPDATE. Returns the new stock, or null
+    /// when the product does not exist or the stock would drop below zero.
+    /// </summary>
+    Task<int?> AdjustStockAsync(Guid productId, int change, CancellationToken ct = default);
 }

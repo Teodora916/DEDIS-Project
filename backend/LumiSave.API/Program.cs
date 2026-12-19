@@ -126,6 +126,8 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IReportRepository, ReportRepository>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IAdminProductService, AdminProductService>();
+builder.Services.AddScoped<IAdminCategoryService, AdminCategoryService>();
 
 // Calculators (FR-01 to FR-03, FR-06)
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();

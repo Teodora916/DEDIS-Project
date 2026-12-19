@@ -18,6 +18,9 @@ import { CheckoutSuccessPage } from '../pages/checkout/CheckoutSuccessPage';
 import { OrdersPage } from '../pages/orders/OrdersPage';
 import { OrderDetailPage } from '../pages/orders/OrderDetailPage';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
+import { AdminProductsPage } from '../pages/admin/AdminProductsPage';
+import { AdminProductFormPage } from '../pages/admin/AdminProductFormPage';
+import { AdminCategoriesPage } from '../pages/admin/AdminCategoriesPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 // Routes are added phase by phase; anything not ported yet falls through to ComingSoonPage.
@@ -91,7 +94,13 @@ export const router = createBrowserRouter([
         <AdminShell />
       </ProtectedRoute>
     ),
-    children: [{ index: true, element: <AdminDashboardPage /> }],
+    children: [
+      { index: true, element: <AdminDashboardPage /> },
+      { path: 'products', element: <AdminProductsPage /> },
+      { path: 'products/new', element: <AdminProductFormPage /> },
+      { path: 'products/:id', element: <AdminProductFormPage /> },
+      { path: 'categories', element: <AdminCategoriesPage /> },
+    ],
   },
   {
     path: '/auth',

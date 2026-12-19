@@ -22,4 +22,24 @@ public class CategoryRepository : GenericRepository<Category>, ICategoryReposito
 
     public async Task<Category?> GetBySlugAsync(string slug, CancellationToken ct = default)
         => await _dbSet.AsNoTracking().FirstOrDefaultAsync(c => c.Slug == slug, ct);
+
+    public async Task<IReadOnlyList<(Category Category, int ProductCount, int ActiveProductCount)>> GetAllWithCountsAsync(
+        CancellationToken ct = default)
+    {
+        var categories = await _dbSet.AsNoTracking().OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(ct);
+        var counts = await _context.Products.IgnoreQueryFilters()
+            .GroupBy(p => p.CategoryId)
+            .Select(g => new { CategoryId = g.Key, Total = g.Count(), Active = g.Count(p => p.IsActive) })
+            .ToDictionaryAsync(x => x.CategoryId, ct);
+
+        return categories
+            .Select(c => counts.TryGetValue(c.Id, out var n) ? (c, n.Total, n.Active) : (c, 0, 0))
+            .ToList();
+    }
+
+    public async Task<bool> SlugExistsAsync(string slug, Guid? exceptId = null, CancellationToken ct = default)
+        => await _dbSet.IgnoreQueryFilters().AnyAsync(c => c.Slug == slug && c.Id != exceptId, ct);
+
+    public async Task<bool> HasProductsAsync(Guid categoryId, CancellationToken ct = default)
+        => await _context.Products.IgnoreQueryFilters().AnyAsync(p => p.CategoryId == categoryId, ct);
 }
