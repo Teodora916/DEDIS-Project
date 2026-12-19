@@ -1,0 +1,50 @@
+{
+  "nav": {
+    "title": "Administracija",
+    "badge": "Admin",
+    "label": "Delovi administracije",
+    "dashboard": "Pregled",
+    "backToShop": "Nazad u prodavnicu",
+    "logout": "Odjava ({{name}})",
+    "loggedOut": "Odjavljeni ste.",
+    "open": "Otvori meni",
+    "close": "Zatvori meni"
+  },
+  "dashboard": {
+    "title": "Pregled",
+    "subtitle": "Prodaja i zalihe na jednom mestu.",
+    "refresh": "Osveži",
+    "revenue": "Prihod",
+    "last30": "Poslednjih 30 dana, sa PDV-om, bez refundiranog",
+    "paidOrders": "Plaćene porudžbine (30 dana)",
+    "pendingPayments_one": "{{count}} plaćanje u toku",
+    "pendingPayments_few": "{{count}} plaćanja u toku",
+    "pendingPayments_other": "{{count}} plaćanja u toku",
+    "averageOrder": "Prosečna porudžbina",
+    "toShip": "Za slanje",
+    "customers_one": "{{count}} registrovan kupac",
+    "customers_few": "{{count}} registrovana kupca",
+    "customers_other": "{{count}} registrovanih kupaca",
+    "revenueByDay": "Prihod po danu",
+    "revenueByDayNote": "Poslednjih 30 dana, u dinarima, po datumu porudžbine (beogradsko vreme).",
+    "showTable": "Prikaži kao tabelu",
+    "ordersColumn": "Porudžbine",
+    "ordersCount_one": "{{count}} porudžbina",
+    "ordersCount_few": "{{count}} porudžbine",
+    "ordersCount_other": "{{count}} porudžbina",
+    "recentOrders": "Najnovije porudžbine",
+    "noOrders": "Još nema porudžbina.",
+    "lowStock": "Malo na stanju",
+    "stockOk": "Svi proizvodi su iznad praga za malo zaliha.",
+    "pieces_one": "{{count}} komad",
+    "pieces_few": "{{count}} komada",
+    "pieces_other": "{{count}} komada"
+  },
+  "orders": {
+    "number": "Porudžbina",
+    "customer": "Kupac",
+    "date": "Datum",
+    "status": "Status",
+    "total": "Ukupno"
+  }
+}

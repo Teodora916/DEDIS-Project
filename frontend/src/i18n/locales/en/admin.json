@@ -1,0 +1,50 @@
+{
+  "nav": {
+    "title": "Administration",
+    "badge": "Admin",
+    "label": "Admin sections",
+    "dashboard": "Dashboard",
+    "backToShop": "Back to the shop",
+    "logout": "Log out ({{name}})",
+    "loggedOut": "You are logged out.",
+    "open": "Open menu",
+    "close": "Close menu"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Sales and stock at a glance.",
+    "refresh": "Refresh",
+    "revenue": "Revenue",
+    "last30": "Last 30 days, VAT included, refunds deducted",
+    "paidOrders": "Paid orders (30 days)",
+    "pendingPayments_one": "{{count}} checkout awaiting payment",
+    "pendingPayments_few": "{{count}} checkouts awaiting payment",
+    "pendingPayments_other": "{{count}} checkouts awaiting payment",
+    "averageOrder": "Average order",
+    "toShip": "Orders to ship",
+    "customers_one": "{{count}} registered customer",
+    "customers_few": "{{count}} registered customers",
+    "customers_other": "{{count}} registered customers",
+    "revenueByDay": "Revenue per day",
+    "revenueByDayNote": "Last 30 days, in RSD, by order date (Belgrade time).",
+    "showTable": "Show as a table",
+    "ordersColumn": "Orders",
+    "ordersCount_one": "{{count}} order",
+    "ordersCount_few": "{{count}} orders",
+    "ordersCount_other": "{{count}} orders",
+    "recentOrders": "Newest orders",
+    "noOrders": "No orders yet.",
+    "lowStock": "Low stock",
+    "stockOk": "All products are above their low-stock threshold.",
+    "pieces_one": "{{count}} piece",
+    "pieces_few": "{{count}} pieces",
+    "pieces_other": "{{count}} pieces"
+  },
+  "orders": {
+    "number": "Order",
+    "customer": "Customer",
+    "date": "Date",
+    "status": "Status",
+    "total": "Total"
+  }
+}

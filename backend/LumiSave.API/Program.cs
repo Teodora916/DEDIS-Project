@@ -122,6 +122,11 @@ builder.Services.AddScoped<IWebhookService, WebhookService>();
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.Section));
 builder.Services.AddScoped<IEmailService, EmailService>();
 
+// Administration (FR-13 to FR-18), behind the AdminOnly policy
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IReportService, ReportService>();
+
 // Calculators (FR-01 to FR-03, FR-06)
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();
 builder.Services.AddScoped<ILedCalculatorService, LedCalculatorService>();

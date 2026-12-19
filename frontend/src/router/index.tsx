@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
+import { AdminShell } from '../components/layout/AdminShell';
 import { LandingPage } from '../pages/LandingPage';
 import { AboutPage } from '../pages/AboutPage';
 import { LoginPage } from '../pages/auth/LoginPage';
@@ -16,6 +17,7 @@ import { CheckoutPage } from '../pages/checkout/CheckoutPage';
 import { CheckoutSuccessPage } from '../pages/checkout/CheckoutSuccessPage';
 import { OrdersPage } from '../pages/orders/OrdersPage';
 import { OrderDetailPage } from '../pages/orders/OrderDetailPage';
+import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 // Routes are added phase by phase; anything not ported yet falls through to ComingSoonPage.
@@ -81,6 +83,15 @@ export const router = createBrowserRouter([
       },
       { path: '*', element: <ComingSoonPage /> },
     ],
+  },
+  {
+    path: '/admin',
+    element: (
+      <ProtectedRoute adminOnly>
+        <AdminShell />
+      </ProtectedRoute>
+    ),
+    children: [{ index: true, element: <AdminDashboardPage /> }],
   },
   {
     path: '/auth',
