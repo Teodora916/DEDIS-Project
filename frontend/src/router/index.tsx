@@ -23,6 +23,7 @@ import { AdminOrderDetailPage } from '../pages/admin/AdminOrderDetailPage';
 import { AdminProductsPage } from '../pages/admin/AdminProductsPage';
 import { AdminProductFormPage } from '../pages/admin/AdminProductFormPage';
 import { AdminCategoriesPage } from '../pages/admin/AdminCategoriesPage';
+import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 // Routes are added phase by phase; anything not ported yet falls through to ComingSoonPage.
@@ -104,6 +105,7 @@ export const router = createBrowserRouter([
       { path: 'products/new', element: <AdminProductFormPage /> },
       { path: 'products/:id', element: <AdminProductFormPage /> },
       { path: 'categories', element: <AdminCategoriesPage /> },
+      { path: 'users', element: <AdminUsersPage /> },
     ],
   },
   {

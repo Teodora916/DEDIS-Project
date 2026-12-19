@@ -11,7 +11,8 @@
     "close": "Zatvori meni",
     "products": "Proizvodi",
     "categories": "Kategorije",
-    "orders": "Porudžbine"
+    "orders": "Porudžbine",
+    "users": "Korisnici"
   },
   "dashboard": {
     "title": "Pregled",
@@ -271,5 +272,60 @@
     "url": "Unesite https:// adresu ili putanju koja počinje sa /.",
     "sku": "Koristite samo slova, cifre i . _ / -",
     "smartCategory": "Izaberite kategoriju uređaja."
+  },
+  "users": {
+    "title": "Korisnici",
+    "subtitle": "Nalozi kupaca i administratora.",
+    "search": "Ime ili e-adresa",
+    "roleFilter": "Uloga",
+    "allRoles": "Sve uloge",
+    "roles": {
+      "ADMIN": "Administrator",
+      "CUSTOMER": "Kupac"
+    },
+    "statusFilter": "Status",
+    "status": {
+      "all": "Svi",
+      "active": "Aktivni",
+      "inactive": "Deaktivirani"
+    },
+    "count_one": "{{count}} korisnik",
+    "count_few": "{{count}} korisnika",
+    "count_other": "{{count}} korisnika",
+    "empty": "Nijedan korisnik ne odgovara filterima.",
+    "columns": {
+      "user": "Korisnik",
+      "role": "Uloga",
+      "status": "Status",
+      "orders": "Plaćene porudžbine",
+      "spent": "Potrošeno",
+      "joined": "Registrovan"
+    },
+    "you": "Vi",
+    "ordersLink": "Porudžbine korisnika {{name}}",
+    "actions": {
+      "deactivate": "Deaktiviraj",
+      "activate": "Aktiviraj",
+      "makeAdmin": "Postavi za admina",
+      "makeCustomer": "Postavi za kupca"
+    },
+    "selfNote": "Ne možete deaktivirati sebe niti sebi ukloniti ulogu administratora.",
+    "confirm": {
+      "deactivateTitle": "Deaktivirati korisnika {{name}}?",
+      "deactivateText": "Odmah se odjavljuje i ne može da se prijavi dok se nalog ponovo ne aktivira. Porudžbine ostaju.",
+      "activateTitle": "Aktivirati korisnika {{name}}?",
+      "activateText": "{{name}} ponovo može da se prijavi.",
+      "makeAdminTitle": "Postaviti korisnika {{name}} za administratora?",
+      "makeAdminText": "Dobija pun pristup administraciji i mora ponovo da se prijavi.",
+      "makeCustomerTitle": "Ukloniti ulogu administratora korisniku {{name}}?",
+      "makeCustomerText": "Gubi pristup administraciji i mora ponovo da se prijavi."
+    },
+    "toast": {
+      "deactivated": "{{name}} je deaktiviran.",
+      "activated": "{{name}} je ponovo aktivan.",
+      "roleChanged": "{{name}} sada ima ulogu: {{role}}."
+    },
+    "isActive": "Aktivan",
+    "isInactive": "Deaktiviran"
   }
 }

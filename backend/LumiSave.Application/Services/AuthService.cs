@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using LumiSave.Application.DTOs.Auth;
+using LumiSave.Application.Security;
 using LumiSave.Domain.Entities;
 using LumiSave.Domain.Exceptions;
 using Microsoft.AspNetCore.Identity;
@@ -101,6 +102,13 @@ public class AuthService : IAuthService
         if (user.RefreshTokenExpiry < DateTime.UtcNow)
             throw new UnauthorizedException("Refresh token has expired.");
 
+        // A deactivated account cannot keep itself alive with an old refresh token
+        if (!user.IsActive)
+        {
+            await RevokeRefreshTokenAsync(user.Id, ct);
+            throw new UnauthorizedException("Your account has been deactivated.");
+        }
+
         return await GenerateAuthResponseAsync(user);
     }
 
@@ -156,6 +164,7 @@ public class AuthService : IAuthService
             new(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
             new(ClaimTypes.Role, role),
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new(SessionClaims.SecurityStamp, user.SecurityStamp ?? string.Empty),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 

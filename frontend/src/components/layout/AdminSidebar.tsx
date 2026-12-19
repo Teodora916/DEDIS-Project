@@ -1,7 +1,7 @@
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowLeft, FolderTree, LayoutDashboard, LogOut, Package, Receipt, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, FolderTree, LayoutDashboard, LogOut, Package, Receipt, Users, Zap, type LucideIcon } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { authApi } from '@/api/auth';
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 
 interface AdminLink {
   to: string;
-  labelKey: 'dashboard' | 'orders' | 'products' | 'categories';
+  labelKey: 'dashboard' | 'orders' | 'products' | 'categories' | 'users';
   icon: LucideIcon;
   end?: boolean;
 }
@@ -21,6 +21,7 @@ const LINKS: AdminLink[] = [
   { to: '/admin/orders', labelKey: 'orders', icon: Receipt },
   { to: '/admin/products', labelKey: 'products', icon: Package },
   { to: '/admin/categories', labelKey: 'categories', icon: FolderTree },
+  { to: '/admin/users', labelKey: 'users', icon: Users },
 ];
 
 export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {

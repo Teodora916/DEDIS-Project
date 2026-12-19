@@ -1,9 +1,11 @@
+using System.Security.Claims;
 using System.Text;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using LumiSave.API.Middleware;
 using LumiSave.Application;
 using LumiSave.Application.Interfaces;
+using LumiSave.Application.Security;
 using LumiSave.Application.Services;
 using LumiSave.Domain.Entities;
 using LumiSave.Domain.Interfaces;
@@ -70,6 +72,18 @@ builder.Services.AddAuthentication(options =>
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ClockSkew = TimeSpan.FromMinutes(1)
         };
+        // A token stops working as soon as the user is deactivated or their role changes (see SessionClaims)
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+                var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                var user = id is null ? null : await users.FindByIdAsync(id);
+                if (!SessionClaims.IsValid(user, context.Principal?.FindFirstValue(SessionClaims.SecurityStamp)))
+                    context.Fail("The session is no longer valid.");
+            }
+        };
     });
 
 builder.Services.AddAuthorization(options =>
@@ -129,6 +143,8 @@ builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IAdminProductService, AdminProductService>();
 builder.Services.AddScoped<IAdminCategoryService, AdminCategoryService>();
 builder.Services.AddScoped<IAdminOrderService, AdminOrderService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 
 // Calculators (FR-01 to FR-03, FR-06)
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();

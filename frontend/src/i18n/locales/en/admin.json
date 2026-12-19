@@ -11,7 +11,8 @@
     "close": "Close menu",
     "products": "Products",
     "categories": "Categories",
-    "orders": "Orders"
+    "orders": "Orders",
+    "users": "Users"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -271,5 +272,60 @@
     "url": "Enter an https:// address or a path starting with /.",
     "sku": "Use only letters, digits and . _ / -",
     "smartCategory": "Choose the device category."
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "Customer and administrator accounts.",
+    "search": "Name or e-mail",
+    "roleFilter": "Role",
+    "allRoles": "All roles",
+    "roles": {
+      "ADMIN": "Administrator",
+      "CUSTOMER": "Customer"
+    },
+    "statusFilter": "Status",
+    "status": {
+      "all": "All",
+      "active": "Active",
+      "inactive": "Deactivated"
+    },
+    "count_one": "{{count}} user",
+    "count_few": "{{count}} users",
+    "count_other": "{{count}} users",
+    "empty": "No users match these filters.",
+    "columns": {
+      "user": "User",
+      "role": "Role",
+      "status": "Status",
+      "orders": "Paid orders",
+      "spent": "Spent",
+      "joined": "Joined"
+    },
+    "you": "You",
+    "ordersLink": "Orders of {{name}}",
+    "actions": {
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "makeAdmin": "Make admin",
+      "makeCustomer": "Make customer"
+    },
+    "selfNote": "You cannot deactivate yourself or remove your own administrator role.",
+    "confirm": {
+      "deactivateTitle": "Deactivate {{name}}?",
+      "deactivateText": "They are logged out at once and cannot log in until the account is activated again. Their orders stay.",
+      "activateTitle": "Activate {{name}}?",
+      "activateText": "{{name}} can log in again.",
+      "makeAdminTitle": "Make {{name}} an administrator?",
+      "makeAdminText": "They get full access to the admin panel and have to log in again.",
+      "makeCustomerTitle": "Remove the administrator role from {{name}}?",
+      "makeCustomerText": "They lose access to the admin panel and have to log in again."
+    },
+    "toast": {
+      "deactivated": "{{name}} is deactivated.",
+      "activated": "{{name}} is active again.",
+      "roleChanged": "{{name}} is now: {{role}}."
+    },
+    "isActive": "Active",
+    "isInactive": "Deactivated"
   }
 }

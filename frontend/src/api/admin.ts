@@ -167,6 +167,36 @@ export interface AdminOrderDetailDto extends OrderDetailDto {
   nextStatuses: OrderStatus[];
 }
 
+// ----- Users (FR-16) -----
+
+export const USER_ROLES = ['ADMIN', 'CUSTOMER'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+export type UserStatusFilter = 'all' | 'active' | 'inactive';
+
+export interface AdminUserQuery {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  role?: UserRole;
+  status?: UserStatusFilter;
+}
+
+export interface AdminUserDto {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: UserRole;
+  isActive: boolean;
+  createdAt: string;
+  /** Orders with a confirmed Stripe payment */
+  paidOrders: number;
+  /** Paid minus refunded, RSD */
+  totalSpent: number;
+  /** The admin looking at the list: cannot deactivate or demote themselves */
+  isCurrentUser: boolean;
+}
+
 function toQuery(q: object): string {
   const params = new URLSearchParams();
   Object.entries(q).forEach(([key, value]) => {
@@ -193,6 +223,10 @@ export const adminApi = {
   order: (id: string) => apiClient.get<AdminOrderDetailDto>(`/api/admin/orders/${id}`, { silentError: true }),
   updateOrderStatus: (id: string, status: OrderStatus) =>
     apiClient.patch<AdminOrderDetailDto>(`/api/admin/orders/${id}/status`, { status }),
+
+  users: (query: AdminUserQuery) => apiClient.get<PagedResult<AdminUserDto>>(`/api/admin/users${toQuery(query)}`),
+  setUserActive: (id: string, isActive: boolean) => apiClient.patch<AdminUserDto>(`/api/admin/users/${id}/active`, { isActive }),
+  setUserRole: (id: string, role: UserRole) => apiClient.patch<AdminUserDto>(`/api/admin/users/${id}/role`, { role }),
 
   categories: () => apiClient.get<AdminCategoryDto[]>('/api/admin/categories'),
   createCategory: (dto: SaveCategoryDto) => apiClient.post<AdminCategoryDto>('/api/admin/categories', dto),
