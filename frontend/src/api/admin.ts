@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import type { OrderStatus } from './orders';
+import type { OrderDetailDto, OrderStatus } from './orders';
 import type { PagedResult } from './products';
 
 export interface DailyRevenueDto {
@@ -141,7 +141,33 @@ export interface SaveCategoryDto {
   sortOrder: number;
 }
 
-function toQuery(q: AdminProductQuery): string {
+// ----- Orders (FR-15) -----
+
+export interface AdminOrderQuery {
+  page?: number;
+  pageSize?: number;
+  /** Without a status, abandoned checkouts are left out */
+  status?: OrderStatus;
+  /** Order number, customer e-mail or name */
+  search?: string;
+  /** yyyy-MM-dd, Belgrade time */
+  from?: string;
+  /** yyyy-MM-dd (inclusive) */
+  to?: string;
+}
+
+export interface AdminOrderDetailDto extends OrderDetailDto {
+  customerId: string;
+  customerName: string;
+  customerEmail: string;
+  stripeSessionId: string | null;
+  stripePaymentIntentId: string | null;
+  updatedAt: string;
+  /** Statuses the admin may set now; Paid and Refunded never appear (they come from Stripe) */
+  nextStatuses: OrderStatus[];
+}
+
+function toQuery(q: object): string {
   const params = new URLSearchParams();
   Object.entries(q).forEach(([key, value]) => {
     if (value !== undefined && value !== '' && value !== false) params.set(key, String(value));
@@ -162,6 +188,11 @@ export const adminApi = {
     apiClient.patch<AdminProductDto>(`/api/admin/products/${id}/active`, { isActive }),
   adjustStock: (id: string, change: number) =>
     apiClient.patch<ProductStockDto>(`/api/admin/products/${id}/stock`, { change }),
+
+  orders: (query: AdminOrderQuery) => apiClient.get<PagedResult<AdminOrderRowDto>>(`/api/admin/orders${toQuery(query)}`),
+  order: (id: string) => apiClient.get<AdminOrderDetailDto>(`/api/admin/orders/${id}`, { silentError: true }),
+  updateOrderStatus: (id: string, status: OrderStatus) =>
+    apiClient.patch<AdminOrderDetailDto>(`/api/admin/orders/${id}/status`, { status }),
 
   categories: () => apiClient.get<AdminCategoryDto[]>('/api/admin/categories'),
   createCategory: (dto: SaveCategoryDto) => apiClient.post<AdminCategoryDto>('/api/admin/categories', dto),

@@ -1,5 +1,6 @@
 using LumiSave.Application.Emails;
 using LumiSave.Domain.Entities;
+using LumiSave.Domain.Enums;
 
 namespace LumiSave.Tests.Mappings;
 
@@ -47,5 +48,19 @@ public class EmailTemplatesTests
         Assert.DoesNotContain("<script>", mail.Html);
         Assert.Contains("&lt;script&gt;", mail.Html);
         Assert.Contains("Ana &lt;b&gt;", mail.Html);
+    }
+
+    [Fact]
+    public void Status_change_says_what_happened_and_escapes_the_name()
+    {
+        var order = SampleOrder();
+        order.Status = OrderStatus.Shipped;
+        var mail = EmailTemplates.OrderStatusChanged(order, "ana@example.com", "http://localhost:5173/orders/x");
+
+        Assert.Equal("LumiSave order DF909C31: your order is on its way", mail.Subject);
+        Assert.Contains("handed to the courier", mail.Html);
+        Assert.Contains("Ana &lt;b&gt;", mail.Html);
+        Assert.DoesNotContain("Ana <b>", mail.Html);
+        Assert.Contains("http://localhost:5173/orders/x", mail.Text);
     }
 }

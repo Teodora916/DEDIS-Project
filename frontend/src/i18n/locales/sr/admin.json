@@ -10,7 +10,8 @@
     "open": "Otvori meni",
     "close": "Zatvori meni",
     "products": "Proizvodi",
-    "categories": "Kategorije"
+    "categories": "Kategorije",
+    "orders": "Porudžbine"
   },
   "dashboard": {
     "title": "Pregled",
@@ -47,7 +48,52 @@
     "customer": "Kupac",
     "date": "Datum",
     "status": "Status",
-    "total": "Ukupno"
+    "total": "Ukupno",
+    "title": "Porudžbine",
+    "subtitle": "Porudžbine svih kupaca. Plaćanje potvrđuje samo Stripe.",
+    "search": "Broj porudžbine, e-adresa ili ime",
+    "allStatuses": "Svi statusi (bez napuštenih plaćanja)",
+    "from": "Od",
+    "to": "Do",
+    "clear": "Poništi filtere",
+    "count_one": "{{count}} porudžbina",
+    "count_few": "{{count}} porudžbine",
+    "count_other": "{{count}} porudžbina",
+    "empty": "Nijedna porudžbina ne odgovara filterima.",
+    "items": "Artikli",
+    "open": "Otvori porudžbinu {{number}}",
+    "detail": {
+      "back": "Sve porudžbine",
+      "title": "Porudžbina {{number}}",
+      "placed": "Poručeno {{date}}",
+      "notFound": "Ova porudžbina ne postoji.",
+      "customer": "Kupac",
+      "delivery": "Dostava",
+      "notes": "Napomena kupca",
+      "items": "Artikli",
+      "payment": "Plaćanje",
+      "notPaid": "Stripe nije potvrdio plaćanje.",
+      "paidAt": "Plaćeno {{date}}",
+      "amount": "Iznos: {{amount}}",
+      "receipt": "Stripe priznanica",
+      "refunded": "Vraćeno {{amount}} dana {{date}}",
+      "stripeIds": "Stripe oznake",
+      "session": "Checkout sesija",
+      "paymentIntent": "Payment intent",
+      "fulfilment": "Obrada porudžbine",
+      "fulfilmentNote": "Pomerajte porudžbinu korak po korak. Kupac dobija e-poruku za svaki korak.",
+      "markAs": "Označi: {{status}}",
+      "waiting": {
+        "Pending": "Čeka se da Stripe potvrdi plaćanje. Status Plaćeno postavlja samo verifikovani webhook.",
+        "Cancelled": "Plaćanje je otkazano ili je isteklo. Nema daljih koraka.",
+        "Refunded": "Novac je vraćen. Nema daljih koraka.",
+        "Completed": "Porudžbina je završena."
+      },
+      "confirmTitle": "Označiti porudžbinu: {{status}}?",
+      "confirmText": "{{email}} će dobiti e-poruku o tome. Ovaj korak ne može da se poništi.",
+      "confirm": "Označi: {{status}}",
+      "updated": "Porudžbina {{number}} sada je: {{status}}."
+    }
   },
   "common": {
     "cancel": "Otkaži",

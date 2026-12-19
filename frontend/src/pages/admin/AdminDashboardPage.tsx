@@ -83,7 +83,11 @@ export function AdminDashboardPage() {
                   <tbody>
                     {data.recentOrders.map((o) => (
                       <tr key={o.id} className="border-b border-surface-border last:border-0">
-                        <td className="px-2 py-3 font-mono font-semibold">{o.number}</td>
+                        <td className="px-2 py-3 font-mono font-semibold">
+                          <Link to={`/admin/orders/${o.id}`} className="hover:text-primary">
+                            {o.number}
+                          </Link>
+                        </td>
                         <td className="px-2 py-3">
                           <div className="text-text-primary">{o.customerName}</div>
                           <div className="text-xs text-text-muted">{o.customerEmail}</div>

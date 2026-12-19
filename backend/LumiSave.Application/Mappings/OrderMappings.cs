@@ -8,9 +8,12 @@ public static class OrderMappings
     public static string Number(Guid id) => id.ToString("N")[..8].ToUpperInvariant();
 
     /// <summary>Expects Items (with Product) to be loaded.</summary>
-    public static OrderDetailDto ToDetailDto(this Order o)
+    public static OrderDetailDto ToDetailDto(this Order o) => FillDetail(o, new OrderDetailDto());
+
+    /// <summary>Fills the customer's view of the order; used for the admin's view as well.</summary>
+    public static T FillDetail<T>(Order o, T dto) where T : OrderDetailDto
     {
-        var dto = FillSummary(o, new OrderDetailDto());
+        FillSummary(o, dto);
         dto.SubTotal = o.SubTotal;
         dto.ShippingCost = o.ShippingCost;
         dto.VatIncluded = o.TaxAmount;

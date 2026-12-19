@@ -10,7 +10,8 @@
     "open": "Open menu",
     "close": "Close menu",
     "products": "Products",
-    "categories": "Categories"
+    "categories": "Categories",
+    "orders": "Orders"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -47,7 +48,52 @@
     "customer": "Customer",
     "date": "Date",
     "status": "Status",
-    "total": "Total"
+    "total": "Total",
+    "title": "Orders",
+    "subtitle": "All customers' orders. Payments are confirmed only by Stripe.",
+    "search": "Order number, e-mail or name",
+    "allStatuses": "All statuses (without abandoned checkouts)",
+    "from": "From",
+    "to": "To",
+    "clear": "Clear filters",
+    "count_one": "{{count}} order",
+    "count_few": "{{count}} orders",
+    "count_other": "{{count}} orders",
+    "empty": "No orders match these filters.",
+    "items": "Items",
+    "open": "Open order {{number}}",
+    "detail": {
+      "back": "All orders",
+      "title": "Order {{number}}",
+      "placed": "Placed on {{date}}",
+      "notFound": "This order does not exist.",
+      "customer": "Customer",
+      "delivery": "Delivery",
+      "notes": "Customer's note",
+      "items": "Items",
+      "payment": "Payment",
+      "notPaid": "No payment confirmed by Stripe.",
+      "paidAt": "Paid on {{date}}",
+      "amount": "Amount: {{amount}}",
+      "receipt": "Stripe receipt",
+      "refunded": "Refunded {{amount}} on {{date}}",
+      "stripeIds": "Stripe references",
+      "session": "Checkout session",
+      "paymentIntent": "Payment intent",
+      "fulfilment": "Fulfilment",
+      "fulfilmentNote": "Move the order forward step by step. The customer gets an e-mail for every step.",
+      "markAs": "Mark as {{status}}",
+      "waiting": {
+        "Pending": "Waiting for Stripe to confirm the payment. Paid is set only by the verified webhook.",
+        "Cancelled": "The checkout was cancelled or expired. Nothing to do.",
+        "Refunded": "The payment was refunded. Nothing to do.",
+        "Completed": "The order is complete."
+      },
+      "confirmTitle": "Mark the order as {{status}}?",
+      "confirmText": "{{email}} will receive an e-mail about it. This step cannot be undone.",
+      "confirm": "Mark as {{status}}",
+      "updated": "Order {{number}} is now: {{status}}."
+    }
   },
   "common": {
     "cancel": "Cancel",

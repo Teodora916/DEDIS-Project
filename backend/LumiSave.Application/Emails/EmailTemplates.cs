@@ -4,6 +4,7 @@ using System.Text;
 using LumiSave.Application.Interfaces;
 using LumiSave.Application.Mappings;
 using LumiSave.Domain.Entities;
+using LumiSave.Domain.Enums;
 
 namespace LumiSave.Application.Emails;
 
@@ -66,6 +67,31 @@ public static class EmailTemplates
 
         return new EmailMessage(toEmail, $"{order.ShippingFirstName} {order.ShippingLastName}",
             $"LumiSave order {number} confirmed", html, text.ToString());
+    }
+
+    /// <summary>Sent when the admin moves a paid order to the next fulfilment step (TB-8).</summary>
+    public static EmailMessage OrderStatusChanged(Order order, string toEmail, string orderUrl)
+    {
+        var number = OrderMappings.Number(order.Id);
+        var (headline, sentence) = order.Status switch
+        {
+            OrderStatus.Processing => ("We are preparing your order", "Your order is being packed."),
+            OrderStatus.Shipped => ("Your order is on its way", "Your order has been handed to the courier."),
+            OrderStatus.Delivered => ("Your order has been delivered", "The courier reports that your order was delivered."),
+            OrderStatus.Completed => ("Your order is complete", "Thank you for shopping with LumiSave."),
+            _ => ("Your order was updated", $"Its status is now {order.Status}.")
+        };
+
+        var html = Layout(E(headline), $"""
+            <p>Hello {E(order.ShippingFirstName)},</p>
+            <p>{E(sentence)}</p>
+            <p>Order <strong>{number}</strong> · {Rsd(order.TotalAmount)}</p>
+            {Button(orderUrl, "View your order")}
+            """);
+        var text = $"Hello {order.ShippingFirstName},\n\n{sentence}\nOrder {number} · {Rsd(order.TotalAmount)}\n\nYour order: {orderUrl}\n";
+
+        return new EmailMessage(toEmail, $"{order.ShippingFirstName} {order.ShippingLastName}",
+            $"LumiSave order {number}: {headline.ToLowerInvariant()}", html, text);
     }
 
     private static string Layout(string title, string body) => $"""

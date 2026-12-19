@@ -18,6 +18,8 @@ import { CheckoutSuccessPage } from '../pages/checkout/CheckoutSuccessPage';
 import { OrdersPage } from '../pages/orders/OrdersPage';
 import { OrderDetailPage } from '../pages/orders/OrderDetailPage';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
+import { AdminOrdersPage } from '../pages/admin/AdminOrdersPage';
+import { AdminOrderDetailPage } from '../pages/admin/AdminOrderDetailPage';
 import { AdminProductsPage } from '../pages/admin/AdminProductsPage';
 import { AdminProductFormPage } from '../pages/admin/AdminProductFormPage';
 import { AdminCategoriesPage } from '../pages/admin/AdminCategoriesPage';
@@ -96,6 +98,8 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <AdminDashboardPage /> },
+      { path: 'orders', element: <AdminOrdersPage /> },
+      { path: 'orders/:id', element: <AdminOrderDetailPage /> },
       { path: 'products', element: <AdminProductsPage /> },
       { path: 'products/new', element: <AdminProductFormPage /> },
       { path: 'products/:id', element: <AdminProductFormPage /> },

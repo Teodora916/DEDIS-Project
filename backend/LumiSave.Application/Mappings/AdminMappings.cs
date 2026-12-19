@@ -1,5 +1,6 @@
 using LumiSave.Application.DTOs.Admin;
 using LumiSave.Domain.Entities;
+using LumiSave.Domain.Enums;
 
 namespace LumiSave.Application.Mappings;
 
@@ -26,4 +27,18 @@ public static class AdminMappings
         StockQuantity = p.StockQuantity,
         LowStockThreshold = p.LowStockThreshold
     };
+
+    /// <summary>Expects User, Items (with Product) and StripeTransaction to be loaded.</summary>
+    public static AdminOrderDetailDto ToAdminDetailDto(this Order o)
+    {
+        var dto = OrderMappings.FillDetail(o, new AdminOrderDetailDto());
+        dto.CustomerId = o.UserId;
+        dto.CustomerName = $"{o.User.FirstName} {o.User.LastName}".Trim();
+        dto.CustomerEmail = o.User.Email ?? string.Empty;
+        dto.StripeSessionId = o.StripeSessionId;
+        dto.StripePaymentIntentId = o.StripePaymentIntentId;
+        dto.UpdatedAt = o.UpdatedAt ?? o.CreatedAt;
+        dto.NextStatuses = OrderStatuses.NextByAdmin(o.Status).Select(s => s.ToString()).ToList();
+        return dto;
+    }
 }
