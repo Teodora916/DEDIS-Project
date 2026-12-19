@@ -28,6 +28,10 @@ public class AdminOrderDetailDto : OrderDetailDto
     public string? StripeSessionId { get; set; }
     public string? StripePaymentIntentId { get; set; }
     public DateTime UpdatedAt { get; set; }
+    /// <summary>What can still be refunded, RSD (0 when the order has no refundable payment).</summary>
+    public decimal RefundableAmount { get; set; }
+    /// <summary>Items can go back to stock: only with the first refund and when it is a full one.</summary>
+    public bool CanRestock { get; set; }
     /// <summary>Statuses the admin may set now (forward fulfilment steps only).</summary>
     public List<string> NextStatuses { get; set; } = [];
 }

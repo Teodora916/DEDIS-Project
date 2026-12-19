@@ -145,6 +145,7 @@ builder.Services.AddScoped<IAdminCategoryService, AdminCategoryService>();
 builder.Services.AddScoped<IAdminOrderService, AdminOrderService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
+builder.Services.AddScoped<IAdminPaymentService, AdminPaymentService>();
 
 // Calculators (FR-01 to FR-03, FR-06)
 builder.Services.AddScoped<ILedCalculatorSessionRepository, LedCalculatorSessionRepository>();

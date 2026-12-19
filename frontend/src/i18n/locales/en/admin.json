@@ -12,7 +12,8 @@
     "products": "Products",
     "categories": "Categories",
     "orders": "Orders",
-    "users": "Users"
+    "users": "Users",
+    "payments": "Payments"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -93,7 +94,24 @@
       "confirmTitle": "Mark the order as {{status}}?",
       "confirmText": "{{email}} will receive an e-mail about it. This step cannot be undone.",
       "confirm": "Mark as {{status}}",
-      "updated": "Order {{number}} is now: {{status}}."
+      "updated": "Order {{number}} is now: {{status}}.",
+      "refund": "Refund",
+      "refundable": "Can still be refunded: {{amount}}",
+      "refundTitle": "Refund order {{number}}",
+      "refundText": "The money goes back to the customer's card through Stripe (test mode). {{email}} gets an e-mail.",
+      "refundAmount": "Amount (RSD)",
+      "refundAmountHint": "At most {{amount}}. The whole amount makes the order Refunded.",
+      "refundReason": "Reason",
+      "reasons": {
+        "requested_by_customer": "Requested by the customer",
+        "duplicate": "Duplicate payment",
+        "fraudulent": "Fraudulent"
+      },
+      "restock": "Put the items back in stock",
+      "restockHint": "Only with a full refund, for items that were not shipped or came back.",
+      "refundConfirm": "Refund {{amount}}",
+      "refunded_toast": "Refunded {{amount}} for order {{number}}.",
+      "refundInvalid": "Enter an amount above 0 and at most {{amount}}."
     }
   },
   "common": {
@@ -327,5 +345,37 @@
     },
     "isActive": "Active",
     "isInactive": "Deactivated"
+  },
+  "payments": {
+    "title": "Payments",
+    "subtitle": "Payments confirmed by Stripe (test mode) and their refunds. Refunds are made from the order page.",
+    "search": "Order number, e-mail or payment id",
+    "allStates": "All payments",
+    "states": {
+      "Paid": "Paid",
+      "PartiallyRefunded": "Partly refunded",
+      "Refunded": "Refunded"
+    },
+    "count_one": "{{count}} payment",
+    "count_few": "{{count}} payments",
+    "count_other": "{{count}} payments",
+    "totals": {
+      "count": "Payments",
+      "gross": "Paid in",
+      "refunded": "Refunded",
+      "net": "Net"
+    },
+    "totalsNote": "For the current filters, VAT included.",
+    "empty": "No payments match these filters.",
+    "columns": {
+      "order": "Order",
+      "customer": "Customer",
+      "paidAt": "Paid",
+      "state": "State",
+      "amount": "Amount",
+      "refunded": "Refunded",
+      "net": "Net"
+    },
+    "receipt": "Receipt"
   }
 }

@@ -94,6 +94,23 @@ public static class EmailTemplates
             $"LumiSave order {number}: {headline.ToLowerInvariant()}", html, text);
     }
 
+    /// <summary>Sent after the admin refunds an order, fully or in part (FR-17, TB-8).</summary>
+    public static EmailMessage RefundIssued(Order order, decimal amount, bool full, string toEmail, string orderUrl)
+    {
+        var number = OrderMappings.Number(order.Id);
+        var what = full ? "Your order has been refunded" : "Part of your payment has been refunded";
+        var html = Layout(E(what), $"""
+            <p>Hello {E(order.ShippingFirstName)},</p>
+            <p>We have refunded <strong>{Rsd(amount)}</strong> for order <strong>{number}</strong> to the card you paid with.
+               Depending on your bank it can take 5–10 days to appear on your statement.</p>
+            {Button(orderUrl, "View your order")}
+            """);
+        var text = $"Hello {order.ShippingFirstName},\n\nWe have refunded {Rsd(amount)} for order {number} to the card you paid with.\n" +
+                   $"Depending on your bank it can take 5-10 days to appear on your statement.\n\nYour order: {orderUrl}\n";
+        return new EmailMessage(toEmail, $"{order.ShippingFirstName} {order.ShippingLastName}",
+            $"LumiSave order {number}: refund of {Rsd(amount)}", html, text);
+    }
+
     private static string Layout(string title, string body) => $"""
         <!DOCTYPE html>
         <html><body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827">

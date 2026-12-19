@@ -34,4 +34,7 @@ public interface IOrderRepository : IRepository<Order>
 
     /// <summary>Like GetDetailsAsync, with the customer as well, not tracked.</summary>
     Task<Order?> GetAdminDetailsAsync(Guid orderId, CancellationToken ct = default);
+
+    /// <summary>Sets the status in one UPDATE, without saving anything else that is loaded.</summary>
+    Task SetStatusAsync(Guid orderId, OrderStatus status, CancellationToken ct = default);
 }

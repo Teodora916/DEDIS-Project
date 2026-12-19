@@ -18,9 +18,24 @@ public interface IStripeService
     /// <summary>Link to Stripe's receipt for a payment, or null when it cannot be fetched (best effort).</summary>
     Task<string?> GetReceiptUrlAsync(string paymentIntentId, CancellationToken ct = default);
 
+    /// <summary>
+    /// Refunds part or all of a payment (FR-17). The idempotency key makes a repeated call (double click, retry)
+    /// return the same refund instead of refunding twice. Throws ConflictException when Stripe refuses.
+    /// </summary>
+    Task<StripeRefund> RefundAsync(string paymentIntentId, decimal amount, string reason, string idempotencyKey, CancellationToken ct = default);
+
     /// <summary>Converts an amount in RSD to the minor unit Stripe uses (para).</summary>
     static long ToMinorUnits(decimal amount) => (long)Math.Round(amount * 100m, MidpointRounding.AwayFromZero);
 }
+
+/// <summary>Stripe's refund reasons.</summary>
+public static class RefundReasons
+{
+    public static readonly string[] All = ["requested_by_customer", "duplicate", "fraudulent"];
+}
+
+/// <summary>A refund as Stripe created it; Amount in RSD, Status succeeded or pending (test mode: succeeded).</summary>
+public record StripeRefund(string Id, decimal Amount, string Status);
 
 public record StripeLineItem(string Name, string? ImageUrl, decimal UnitPrice, int Quantity);
 

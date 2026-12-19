@@ -13,8 +13,13 @@ namespace LumiSave.API.Controllers.Admin;
 public class AdminOrdersController : ControllerBase
 {
     private readonly IAdminOrderService _orders;
+    private readonly IAdminPaymentService _payments;
 
-    public AdminOrdersController(IAdminOrderService orders) => _orders = orders;
+    public AdminOrdersController(IAdminOrderService orders, IAdminPaymentService payments)
+    {
+        _orders = orders;
+        _payments = payments;
+    }
 
     [HttpGet]
     public async Task<ActionResult<PagedResultDto<AdminOrderRowDto>>> GetPaged([FromQuery] AdminOrderQueryDto query, CancellationToken ct)
@@ -31,4 +36,12 @@ public class AdminOrdersController : ControllerBase
     [HttpPatch("{id:guid}/status")]
     public async Task<ActionResult<AdminOrderDetailDto>> UpdateStatus(Guid id, UpdateOrderStatusDto dto, CancellationToken ct)
         => Ok(await _orders.UpdateStatusAsync(id, dto.Status, ct));
+
+    /// <summary>
+    /// Refunds the order's Stripe payment, fully (no amount) or in part (FR-17). A full refund makes the order
+    /// Refunded and can put the items back in stock; the customer gets an e-mail.
+    /// </summary>
+    [HttpPost("{id:guid}/refund")]
+    public async Task<ActionResult<AdminOrderDetailDto>> Refund(Guid id, RefundOrderDto dto, CancellationToken ct)
+        => Ok(await _payments.RefundAsync(id, dto, ct));
 }

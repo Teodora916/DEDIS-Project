@@ -63,4 +63,17 @@ public class EmailTemplatesTests
         Assert.DoesNotContain("Ana <b>", mail.Html);
         Assert.Contains("http://localhost:5173/orders/x", mail.Text);
     }
+
+    [Theory]
+    [InlineData(true, "Your order has been refunded")]
+    [InlineData(false, "Part of your payment has been refunded")]
+    public void Refund_mail_states_the_amount(bool full, string headline)
+    {
+        var mail = EmailTemplates.RefundIssued(SampleOrder(), 1180m, full, "ana@example.com", "http://localhost:5173/orders/x");
+
+        Assert.Equal("LumiSave order DF909C31: refund of 1,180.00 RSD", mail.Subject);
+        Assert.Contains(headline, mail.Html);
+        Assert.Contains("<strong>1,180.00 RSD</strong>", mail.Html);
+        Assert.Contains("refunded 1,180.00 RSD", mail.Text);
+    }
 }

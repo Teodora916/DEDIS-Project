@@ -163,8 +163,62 @@ export interface AdminOrderDetailDto extends OrderDetailDto {
   stripeSessionId: string | null;
   stripePaymentIntentId: string | null;
   updatedAt: string;
+  /** What can still be refunded, RSD (0 = nothing to refund) */
+  refundableAmount: number;
+  /** Items can go back to stock (first refund, and a full one) */
+  canRestock: boolean;
   /** Statuses the admin may set now; Paid and Refunded never appear (they come from Stripe) */
   nextStatuses: OrderStatus[];
+}
+
+// ----- Payments and refunds (FR-17) -----
+
+export const PAYMENT_STATES = ['Paid', 'PartiallyRefunded', 'Refunded'] as const;
+export type PaymentState = (typeof PAYMENT_STATES)[number];
+export const REFUND_REASONS = ['requested_by_customer', 'duplicate', 'fraudulent'] as const;
+export type RefundReason = (typeof REFUND_REASONS)[number];
+
+export interface AdminPaymentQuery {
+  page?: number;
+  pageSize?: number;
+  state?: PaymentState;
+  /** Order number, customer e-mail or payment intent id */
+  search?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface AdminPaymentRowDto {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  orderStatus: OrderStatus;
+  customerName: string;
+  customerEmail: string;
+  amount: number;
+  refundedAmount: number;
+  netAmount: number;
+  state: PaymentState;
+  paidAt: string;
+  refundedAt: string | null;
+  paymentIntentId: string;
+  receiptUrl: string | null;
+}
+
+export interface AdminPaymentsDto {
+  payments: PagedResult<AdminPaymentRowDto>;
+  /** Totals over every payment that matches the filters */
+  count: number;
+  grossAmount: number;
+  refundedAmount: number;
+  netAmount: number;
+}
+
+export interface RefundOrderInput {
+  /** RSD; leave out for everything not yet refunded */
+  amount?: number;
+  reason: RefundReason;
+  restock: boolean;
 }
 
 // ----- Users (FR-16) -----
@@ -223,6 +277,9 @@ export const adminApi = {
   order: (id: string) => apiClient.get<AdminOrderDetailDto>(`/api/admin/orders/${id}`, { silentError: true }),
   updateOrderStatus: (id: string, status: OrderStatus) =>
     apiClient.patch<AdminOrderDetailDto>(`/api/admin/orders/${id}/status`, { status }),
+
+  refundOrder: (id: string, input: RefundOrderInput) => apiClient.post<AdminOrderDetailDto>(`/api/admin/orders/${id}/refund`, input),
+  payments: (query: AdminPaymentQuery) => apiClient.get<AdminPaymentsDto>(`/api/admin/payments${toQuery(query)}`),
 
   users: (query: AdminUserQuery) => apiClient.get<PagedResult<AdminUserDto>>(`/api/admin/users${toQuery(query)}`),
   setUserActive: (id: string, isActive: boolean) => apiClient.patch<AdminUserDto>(`/api/admin/users/${id}/active`, { isActive }),

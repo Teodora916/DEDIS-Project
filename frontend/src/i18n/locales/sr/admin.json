@@ -12,7 +12,8 @@
     "products": "Proizvodi",
     "categories": "Kategorije",
     "orders": "Porudžbine",
-    "users": "Korisnici"
+    "users": "Korisnici",
+    "payments": "Plaćanja"
   },
   "dashboard": {
     "title": "Pregled",
@@ -93,7 +94,24 @@
       "confirmTitle": "Označiti porudžbinu: {{status}}?",
       "confirmText": "{{email}} će dobiti e-poruku o tome. Ovaj korak ne može da se poništi.",
       "confirm": "Označi: {{status}}",
-      "updated": "Porudžbina {{number}} sada je: {{status}}."
+      "updated": "Porudžbina {{number}} sada je: {{status}}.",
+      "refund": "Vrati novac",
+      "refundable": "Još može da se vrati: {{amount}}",
+      "refundTitle": "Povraćaj novca za porudžbinu {{number}}",
+      "refundText": "Novac se vraća na karticu kupca preko Stripe-a (test režim). {{email}} dobija e-poruku.",
+      "refundAmount": "Iznos (RSD)",
+      "refundAmountHint": "Najviše {{amount}}. Ceo iznos prebacuje porudžbinu u status Vraćeno.",
+      "refundReason": "Razlog",
+      "reasons": {
+        "requested_by_customer": "Na zahtev kupca",
+        "duplicate": "Dvostruko plaćanje",
+        "fraudulent": "Prevara"
+      },
+      "restock": "Vrati artikle na zalihe",
+      "restockHint": "Samo uz potpun povraćaj, za artikle koji nisu poslati ili su vraćeni.",
+      "refundConfirm": "Vrati {{amount}}",
+      "refunded_toast": "Vraćeno {{amount}} za porudžbinu {{number}}.",
+      "refundInvalid": "Unesite iznos veći od 0, a najviše {{amount}}."
     }
   },
   "common": {
@@ -327,5 +345,37 @@
     },
     "isActive": "Aktivan",
     "isInactive": "Deaktiviran"
+  },
+  "payments": {
+    "title": "Plaćanja",
+    "subtitle": "Plaćanja koja je potvrdio Stripe (test režim) i povraćaji novca. Povraćaj se radi sa stranice porudžbine.",
+    "search": "Broj porudžbine, e-adresa ili ID plaćanja",
+    "allStates": "Sva plaćanja",
+    "states": {
+      "Paid": "Plaćeno",
+      "PartiallyRefunded": "Delimično vraćeno",
+      "Refunded": "Vraćeno"
+    },
+    "count_one": "{{count}} plaćanje",
+    "count_few": "{{count}} plaćanja",
+    "count_other": "{{count}} plaćanja",
+    "totals": {
+      "count": "Plaćanja",
+      "gross": "Uplaćeno",
+      "refunded": "Vraćeno",
+      "net": "Neto"
+    },
+    "totalsNote": "Za izabrane filtere, sa PDV-om.",
+    "empty": "Nijedno plaćanje ne odgovara filterima.",
+    "columns": {
+      "order": "Porudžbina",
+      "customer": "Kupac",
+      "paidAt": "Plaćeno",
+      "state": "Stanje",
+      "amount": "Iznos",
+      "refunded": "Vraćeno",
+      "net": "Neto"
+    },
+    "receipt": "Priznanica"
   }
 }

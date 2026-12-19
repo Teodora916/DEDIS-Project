@@ -80,4 +80,9 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
             .Include(o => o.StripeTransaction)
             .AsSplitQuery()
             .FirstOrDefaultAsync(o => o.Id == orderId, ct);
+
+    public async Task SetStatusAsync(Guid orderId, OrderStatus status, CancellationToken ct = default)
+        => await _dbSet.Where(o => o.Id == orderId).ExecuteUpdateAsync(s => s
+            .SetProperty(o => o.Status, status)
+            .SetProperty(o => o.UpdatedAt, DateTime.UtcNow), ct);
 }

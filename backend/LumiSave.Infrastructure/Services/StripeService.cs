@@ -140,6 +140,35 @@ public class StripeService : IStripeService
         }
     }
 
+    public async Task<StripeRefund> RefundAsync(
+        string paymentIntentId, decimal amount, string reason, string idempotencyKey, CancellationToken ct = default)
+    {
+        try
+        {
+            var refund = await new RefundService(Client).CreateAsync(
+                new RefundCreateOptions
+                {
+                    PaymentIntent = paymentIntentId,
+                    Amount = ToMinorUnits(amount),
+                    Reason = reason
+                },
+                new RequestOptions { IdempotencyKey = idempotencyKey },
+                ct);
+
+            if (refund.Status is "failed" or "canceled")
+                throw new ConflictException($"Stripe could not complete the refund (status {refund.Status}).");
+
+            _logger.LogInformation("Refund {RefundId} of {Amount} RSD for payment {PaymentIntentId} ({Status})",
+                refund.Id, amount, paymentIntentId, refund.Status);
+            return new StripeRefund(refund.Id, refund.Amount / 100m, refund.Status);
+        }
+        catch (StripeException ex)
+        {
+            _logger.LogWarning("Refund for payment {PaymentIntentId} was refused: {Message}", paymentIntentId, ex.Message);
+            throw new ConflictException($"Stripe refused the refund: {ex.StripeError?.Message ?? ex.Message}");
+        }
+    }
+
     /// <summary>RSD has two decimal places in Stripe, so amounts are sent in para (1 RSD = 100).</summary>
     private static long ToMinorUnits(decimal amount) => IStripeService.ToMinorUnits(amount);
 

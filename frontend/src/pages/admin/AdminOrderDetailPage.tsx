@@ -3,13 +3,15 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, ExternalLink, Info, Mail, ReceiptText } from 'lucide-react';
+import { ArrowLeft, Check, ExternalLink, Info, Mail, ReceiptText, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { ProductImage } from '@/components/shop/ProductImage';
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge';
 import { AdminDialog } from '@/components/admin/AdminDialog';
-import { adminApi, type AdminOrderDetailDto } from '@/api/admin';
+import { Checkbox, Field, NativeSelect } from '@/components/admin/fields';
+import { adminApi, REFUND_REASONS, type AdminOrderDetailDto, type RefundReason } from '@/api/admin';
 import type { OrderStatus } from '@/api/orders';
 import { getLocale } from '@/i18n/config';
 import { cn, formatRSD } from '@/lib/utils';
@@ -54,6 +56,7 @@ function OrderView({ order, back }: { order: AdminOrderDetailDto; back: ReactNod
   const { t: to } = useTranslation('orders');
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState<OrderStatus | null>(null);
+  const [refunding, setRefunding] = useState(false);
   const dateTime = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long', timeStyle: 'short' });
 
   const update = useMutation({
@@ -179,6 +182,9 @@ function OrderView({ order, back }: { order: AdminOrderDetailDto; back: ReactNod
                       })}
                     </p>
                   )}
+                  {order.refundableAmount > 0 && order.payment.refundedAmount !== null && (
+                    <p>{t('orders.detail.refundable', { amount: formatRSD(order.refundableAmount) })}</p>
+                  )}
                   {order.payment.receiptUrl && (
                     <a
                       href={order.payment.receiptUrl}
@@ -192,6 +198,12 @@ function OrderView({ order, back }: { order: AdminOrderDetailDto; back: ReactNod
                 </div>
               ) : (
                 <p className="text-text-muted">{t('orders.detail.notPaid')}</p>
+              )}
+              {order.refundableAmount > 0 && (
+                <Button variant="secondary" size="sm" className="mt-4" onClick={() => setRefunding(true)}>
+                  <Undo2 className="w-4 h-4 mr-1.5" />
+                  {t('orders.detail.refund')}
+                </Button>
               )}
               {(order.stripeSessionId || order.stripePaymentIntentId) && (
                 <dl className="mt-4 pt-4 border-t border-surface-border flex flex-col gap-2 text-xs">
@@ -220,7 +232,98 @@ function OrderView({ order, back }: { order: AdminOrderDetailDto; back: ReactNod
           </Button>
         </div>
       </AdminDialog>
+
+      {refunding && <RefundDialog order={order} onClose={() => setRefunding(false)} />}
     </div>
+  );
+}
+
+/** Full or partial refund through Stripe (FR-17); restock only with a full first refund. */
+function RefundDialog({ order, onClose }: { order: AdminOrderDetailDto; onClose: () => void }) {
+  const { t } = useTranslation('admin');
+  const queryClient = useQueryClient();
+  const max = order.refundableAmount;
+  const [amountText, setAmountText] = useState(String(max));
+  const [reason, setReason] = useState<RefundReason>('requested_by_customer');
+  const [restock, setRestock] = useState(false);
+
+  const amount = Number(amountText.replace(',', '.'));
+  const valid = /^\d+([.,]\d{1,2})?$/.test(amountText.trim()) && amount > 0 && amount <= max;
+  const full = valid && amount === max;
+  const canRestock = order.canRestock && full;
+
+  const refund = useMutation({
+    mutationFn: () => adminApi.refundOrder(order.id, { amount, reason, restock: canRestock && restock }),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(['admin', 'order', saved.id], saved);
+      for (const key of ['orders', 'payments', 'dashboard', 'products']) {
+        void queryClient.invalidateQueries({ queryKey: ['admin', key] });
+      }
+      toast.success(t('orders.detail.refunded_toast', { amount: formatRSD(amount), number: saved.number }));
+      onClose();
+    },
+  });
+
+  return (
+    <AdminDialog
+      open
+      onOpenChange={(open) => !open && !refund.isPending && onClose()}
+      title={t('orders.detail.refundTitle', { number: order.number })}
+      description={t('orders.detail.refundText', { email: order.customerEmail })}
+    >
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) refund.mutate();
+        }}
+      >
+        <Field
+          id="refund-amount"
+          label={t('orders.detail.refundAmount')}
+          hint={t('orders.detail.refundAmountHint', { amount: formatRSD(max) })}
+          error={amountText.trim() && !valid ? t('orders.detail.refundInvalid', { amount: formatRSD(max) }) : undefined}
+        >
+          <Input
+            id="refund-amount"
+            inputMode="decimal"
+            value={amountText}
+            onChange={(e) => setAmountText(e.target.value)}
+            aria-describedby="refund-amount-help"
+            aria-invalid={!valid}
+          />
+        </Field>
+        <Field id="refund-reason" label={t('orders.detail.refundReason')}>
+          <NativeSelect id="refund-reason" value={reason} onChange={(e) => setReason(e.target.value as RefundReason)}>
+            {REFUND_REASONS.map((r) => (
+              <option key={r} value={r}>
+                {t(`orders.detail.reasons.${r}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        {order.canRestock && (
+          <div>
+            <Checkbox
+              id="refund-restock"
+              label={t('orders.detail.restock')}
+              checked={canRestock && restock}
+              disabled={!canRestock}
+              onChange={(e) => setRestock(e.target.checked)}
+            />
+            <p className="text-xs text-text-muted mt-1 ml-6.5">{t('orders.detail.restockHint')}</p>
+          </div>
+        )}
+        <div className="flex gap-3 mt-2">
+          <Button type="button" variant="secondary" className="flex-1" onClick={onClose} disabled={refund.isPending}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="submit" className="flex-1" disabled={!valid} isLoading={refund.isPending}>
+            {t('orders.detail.refundConfirm', { amount: valid ? formatRSD(amount) : '' })}
+          </Button>
+        </div>
+      </form>
+    </AdminDialog>
   );
 }
 
