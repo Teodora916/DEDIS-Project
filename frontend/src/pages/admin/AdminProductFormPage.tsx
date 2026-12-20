@@ -31,7 +31,7 @@ import {
   type ProductFormValues,
 } from './productValidation';
 
-/** /admin/products/new and /admin/products/:id (FR-14). */
+/** /admin/products/new and /admin/products/:id (FR-13). */
 export function AdminProductFormPage() {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation('admin');

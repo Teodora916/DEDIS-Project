@@ -4,7 +4,7 @@ using LumiSave.Domain.Entities;
 
 namespace LumiSave.Application.Mappings;
 
-/// <summary>Product and category mappings of the admin catalogue (FR-14).</summary>
+/// <summary>Product and category mappings of the admin catalogue (FR-13).</summary>
 public static class CatalogueAdminMappings
 {
     /// <summary>Expects Category to be loaded.</summary>

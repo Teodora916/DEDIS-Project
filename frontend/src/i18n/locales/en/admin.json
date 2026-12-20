@@ -13,7 +13,8 @@
     "categories": "Categories",
     "orders": "Orders",
     "users": "Users",
-    "payments": "Payments"
+    "payments": "Payments",
+    "reports": "Reports"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -377,5 +378,44 @@
       "net": "Net"
     },
     "receipt": "Receipt"
+  },
+  "reports": {
+    "title": "Sales reports",
+    "subtitle": "Revenue, best-selling products and categories for a period. Days follow Belgrade time.",
+    "presets": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days",
+      "12m": "12 months"
+    },
+    "period": "Period",
+    "groupBy": "Group by",
+    "groupings": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "revenue": "Revenue",
+    "revenueNote": "VAT included, refunds deducted",
+    "orders": "Paid orders",
+    "refundedNote": "{{amount}} refunded",
+    "averageOrder": "Average order",
+    "unitsSold": "Units sold",
+    "unitsNote": "In orders not refunded in full",
+    "revenueByPeriod": {
+      "day": "Revenue per day",
+      "week": "Revenue per week",
+      "month": "Revenue per month"
+    },
+    "revenueByPeriodNote": "{{from}} – {{to}}, in RSD, by order date.",
+    "topProducts": "Best-selling products",
+    "topProductsNote": "By revenue, VAT included. A partial refund is not split by product.",
+    "categories": "Sales by category",
+    "categoriesNote": "Share of product revenue.",
+    "product": "Product",
+    "units": "Units",
+    "share": "Share",
+    "empty": "No sales in this period.",
+    "weeksStartMonday": "Weeks start on Monday."
   }
 }

@@ -17,7 +17,7 @@ import { cn, formatNumber, formatRSD } from '@/lib/utils';
 const PAGE_SIZE = 20;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** All customers' orders (FR-15). Filters live in the URL. */
+/** All customers' orders (FR-14). Filters live in the URL. */
 export function AdminOrdersPage() {
   const { t } = useTranslation('admin');
   const { t: to } = useTranslation('orders');

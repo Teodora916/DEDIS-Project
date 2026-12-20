@@ -3,7 +3,7 @@ using LumiSave.Domain.Enums;
 
 namespace LumiSave.Domain.Interfaces;
 
-/// <summary>Filters of the admin order list (FR-15). Dates are UTC bounds of CreatedAt, To exclusive.</summary>
+/// <summary>Filters of the admin order list (FR-14). Dates are UTC bounds of CreatedAt, To exclusive.</summary>
 public sealed record AdminOrderQuery(
     int Page = 1,
     int PageSize = 20,

@@ -21,7 +21,7 @@ type PendingChange =
   | { user: AdminUserDto; kind: 'active'; isActive: boolean }
   | { user: AdminUserDto; kind: 'role'; role: UserRole };
 
-/** User accounts (FR-16): activate/deactivate and role. Every change asks for confirmation. */
+/** User accounts (FR-15): activate/deactivate and role. Every change asks for confirmation. */
 export function AdminUsersPage() {
   const { t } = useTranslation('admin');
   const queryClient = useQueryClient();

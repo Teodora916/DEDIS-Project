@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LumiSave.API.Controllers.Admin;
 
-/// <summary>Products and stock (FR-14). Hidden products are listed too.</summary>
+/// <summary>Products and stock (FR-13). Hidden products are listed too.</summary>
 [ApiController]
 [Route("api/admin/products")]
 [Authorize(Policy = "AdminOnly")]

@@ -18,7 +18,7 @@ import { cn, formatNumber, formatRSD } from '@/lib/utils';
 const PAGE_SIZE = 20;
 const STATUSES: ProductStatusFilter[] = ['all', 'active', 'inactive'];
 
-/** Product list of the admin (FR-14): filters live in the URL, so a filtered view can be reloaded or shared. */
+/** Product list of the admin (FR-13): filters live in the URL, so a filtered view can be reloaded or shared. */
 export function AdminProductsPage() {
   const { t } = useTranslation('admin');
   const queryClient = useQueryClient();

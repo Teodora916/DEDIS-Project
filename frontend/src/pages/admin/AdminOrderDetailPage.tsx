@@ -238,7 +238,7 @@ function OrderView({ order, back }: { order: AdminOrderDetailDto; back: ReactNod
   );
 }
 
-/** Full or partial refund through Stripe (FR-17); restock only with a full first refund. */
+/** Full or partial refund through Stripe (FR-16); restock only with a full first refund. */
 function RefundDialog({ order, onClose }: { order: AdminOrderDetailDto; onClose: () => void }) {
   const { t } = useTranslation('admin');
   const queryClient = useQueryClient();

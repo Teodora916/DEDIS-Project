@@ -19,7 +19,7 @@ public interface IStripeService
     Task<string?> GetReceiptUrlAsync(string paymentIntentId, CancellationToken ct = default);
 
     /// <summary>
-    /// Refunds part or all of a payment (FR-17). The idempotency key makes a repeated call (double click, retry)
+    /// Refunds part or all of a payment (FR-16). The idempotency key makes a repeated call (double click, retry)
     /// return the same refund instead of refunding twice. Throws ConflictException when Stripe refuses.
     /// </summary>
     Task<StripeRefund> RefundAsync(string paymentIntentId, decimal amount, string reason, string idempotencyKey, CancellationToken ct = default);

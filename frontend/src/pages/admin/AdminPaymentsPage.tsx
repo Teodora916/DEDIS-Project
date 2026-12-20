@@ -22,7 +22,7 @@ const STATE_STYLE: Record<PaymentState, string> = {
   Refunded: 'bg-surface-subtle text-text-secondary',
 };
 
-/** Stripe payments and their refunds (FR-17). Filters live in the URL; refunds are made on the order page. */
+/** Stripe payments and their refunds (FR-16). Filters live in the URL; refunds are made on the order page. */
 export function AdminPaymentsPage() {
   const { t } = useTranslation('admin');
   const navigate = useNavigate();

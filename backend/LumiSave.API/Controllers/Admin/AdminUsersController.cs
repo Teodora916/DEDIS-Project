@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LumiSave.API.Controllers.Admin;
 
-/// <summary>User accounts (FR-16).</summary>
+/// <summary>User accounts (FR-15).</summary>
 [ApiController]
 [Route("api/admin/users")]
 [Authorize(Policy = "AdminOnly")]

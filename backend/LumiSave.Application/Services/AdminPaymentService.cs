@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 namespace LumiSave.Application.Services;
 
 /// <summary>
-/// Payments and refunds (FR-17). Payments are recorded only by the verified webhook; here they are listed and
+/// Payments and refunds (FR-16). Payments are recorded only by the verified webhook; here they are listed and
 /// refunded through Stripe (test mode). An order becomes Refunded only when its whole payment is refunded.
 /// </summary>
 public interface IAdminPaymentService

@@ -15,14 +15,27 @@ public class ReportRepository : IReportRepository
     public ReportRepository(AppDbContext context) => _context = context;
 
     public async Task<IReadOnlyList<RevenuePoint>> GetRevenuePointsAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default)
-        => await _context.Orders.AsNoTracking()
+    {
+        var rows = await _context.Orders.AsNoTracking()
             .Where(o => Earning.Contains(o.Status) && o.CreatedAt >= fromUtc && o.CreatedAt < toUtc)
-            .Select(o => new RevenuePoint(
+            .Select(o => new
+            {
                 o.Id,
                 o.CreatedAt,
-                o.TotalAmount - (o.StripeTransaction != null && o.StripeTransaction.RefundedAmount != null
+                o.TotalAmount,
+                Refunded = o.StripeTransaction != null && o.StripeTransaction.RefundedAmount != null
                     ? o.StripeTransaction.RefundedAmount.Value
-                    : 0m)))
+                    : 0m
+            })
+            .ToListAsync(ct);
+        return rows.Select(o => new RevenuePoint(o.Id, o.CreatedAt, o.TotalAmount - o.Refunded, o.Refunded)).ToList();
+    }
+
+    public async Task<IReadOnlyList<SoldItem>> GetSoldItemsAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default)
+        => await _context.OrderItems.AsNoTracking()
+            .IgnoreQueryFilters()
+            .Where(i => OrderStatuses.Purchased.Contains(i.Order.Status) && i.Order.CreatedAt >= fromUtc && i.Order.CreatedAt < toUtc)
+            .Select(i => new SoldItem(i.ProductId, i.Product.Name, i.Product.SKU, i.Product.Category.Name, i.Quantity, i.TotalPrice))
             .ToListAsync(ct);
 
     public async Task<Dictionary<OrderStatus, int>> CountOrdersByStatusAsync(CancellationToken ct = default)

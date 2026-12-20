@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LumiSave.API.Controllers.Admin;
 
-/// <summary>All customers' orders and their fulfilment steps (FR-15).</summary>
+/// <summary>All customers' orders and their fulfilment steps (FR-14).</summary>
 [ApiController]
 [Route("api/admin/orders")]
 [Authorize(Policy = "AdminOnly")]
@@ -38,7 +38,7 @@ public class AdminOrdersController : ControllerBase
         => Ok(await _orders.UpdateStatusAsync(id, dto.Status, ct));
 
     /// <summary>
-    /// Refunds the order's Stripe payment, fully (no amount) or in part (FR-17). A full refund makes the order
+    /// Refunds the order's Stripe payment, fully (no amount) or in part (FR-16). A full refund makes the order
     /// Refunded and can put the items back in stock; the customer gets an e-mail.
     /// </summary>
     [HttpPost("{id:guid}/refund")]

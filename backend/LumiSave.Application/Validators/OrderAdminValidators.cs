@@ -1,4 +1,5 @@
 using FluentValidation;
+using LumiSave.Application.Calculation;
 using LumiSave.Application.DTOs.Admin;
 using LumiSave.Application.Interfaces;
 using LumiSave.Domain.Enums;
@@ -57,5 +58,27 @@ public class AdminPaymentQueryValidator : AbstractValidator<AdminPaymentQueryDto
             .WithMessage($"State must be one of: {string.Join(", ", Enum.GetNames<PaymentState>())}.");
         RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From).When(x => x.From.HasValue && x.To.HasValue)
             .WithMessage("To must not be before From.");
+    }
+}
+
+public class SalesReportQueryValidator : AbstractValidator<SalesReportQueryDto>
+{
+    private static readonly string[] Groupings = ["day", "week", "month"];
+
+    public SalesReportQueryValidator()
+    {
+        RuleFor(x => x.GroupBy)
+            .Must(g => Groupings.Contains(g!, StringComparer.OrdinalIgnoreCase))
+            .When(x => !string.IsNullOrWhiteSpace(x.GroupBy))
+            .WithMessage("GroupBy must be one of: day, week, month.");
+        RuleFor(x => x.To)
+            .GreaterThanOrEqualTo(x => x.From)
+            .When(x => x.From.HasValue && x.To.HasValue)
+            .WithMessage("To must not be before From.");
+        RuleFor(x => x)
+            .Must(x => x.To!.Value.DayNumber - x.From!.Value.DayNumber < SalesPeriods.MaxDays)
+            .When(x => x.From.HasValue && x.To.HasValue)
+            .WithName("To")
+            .WithMessage($"A report covers at most {SalesPeriods.MaxDays} days.");
     }
 }

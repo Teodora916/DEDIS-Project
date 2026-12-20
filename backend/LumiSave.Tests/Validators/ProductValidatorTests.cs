@@ -5,7 +5,7 @@ using LumiSave.Domain.Entities;
 
 namespace LumiSave.Tests.Validators;
 
-/// <summary>Admin product form (FR-14): the rules that keep a product usable by the shop and the calculators.</summary>
+/// <summary>Admin product form (FR-13): the rules that keep a product usable by the shop and the calculators.</summary>
 public class ProductValidatorTests
 {
     private static CreateProductDto Valid() => new()

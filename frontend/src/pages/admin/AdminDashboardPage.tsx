@@ -1,14 +1,14 @@
-import { StatTile } from '@/components/admin/StatTile';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge';
-import { adminApi, type DailyRevenueDto } from '@/api/admin';
+import { StatTile } from '@/components/admin/StatTile';
+import { RevenueChart } from '@/components/admin/RevenueChart';
+import { adminApi } from '@/api/admin';
 import { getLocale } from '@/i18n/config';
-import { cn, formatNumber, formatRSD } from '@/lib/utils';
+import { cn, formatNumber, formatRSD, parseDay } from '@/lib/utils';
 
 const DASHBOARD_KEY = ['admin', 'dashboard'];
 
@@ -18,6 +18,8 @@ export function AdminDashboardPage() {
   const dashboard = useQuery({ queryKey: DASHBOARD_KEY, queryFn: adminApi.dashboard });
   const data = dashboard.data;
   const dateTime = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
+  const shortDay = new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'numeric' });
+  const longDay = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'full' });
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,7 +58,18 @@ export function AdminDashboardPage() {
         <CardContent className="p-6">
           <h2 className="text-lg font-bold text-text-primary">{t('dashboard.revenueByDay')}</h2>
           <p className="text-sm text-text-muted mb-4">{t('dashboard.revenueByDayNote')}</p>
-          {data ? <RevenueChart days={data.revenueByDay} /> : <div className="h-72 bg-surface-subtle rounded-xl animate-pulse" />}
+          {data ? (
+            <RevenueChart
+              periodLabel={t('orders.date')}
+              points={data.revenueByDay.map((d) => ({
+                key: d.date,
+                short: shortDay.format(parseDay(d.date)),
+                long: longDay.format(parseDay(d.date)),
+                revenue: d.revenue,
+                orders: d.orders,
+              }))}
+            />
+          ) : <div className="h-72 bg-surface-subtle rounded-xl animate-pulse" />}
         </CardContent>
       </Card>
 
@@ -135,87 +148,6 @@ export function AdminDashboardPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
-}
-
-/** Single series, so no legend: the heading says what is plotted. A table carries the same numbers. */
-function RevenueChart({ days }: { days: DailyRevenueDto[] }) {
-  const { t } = useTranslation('admin');
-  const locale = getLocale();
-  const short = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric' });
-  const long = new Intl.DateTimeFormat(locale, { dateStyle: 'full' });
-  const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
-  // Parse yyyy-MM-dd as a local date so the label shows the same day
-  const toDate = (iso: string) => new Date(`${iso}T12:00:00`);
-
-  return (
-    <>
-      <div className="h-72">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={days} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap={2}>
-            <CartesianGrid vertical={false} stroke="var(--color-surface-border)" />
-            <XAxis
-              dataKey="date"
-              tickFormatter={(d: string) => short.format(toDate(d))}
-              tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
-              axisLine={{ stroke: 'var(--color-surface-border)' }}
-              tickLine={false}
-              interval="preserveStartEnd"
-              minTickGap={24}
-            />
-            <YAxis
-              tickFormatter={(v: number) => compact.format(v)}
-              tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-              width={48}
-            />
-            <Tooltip
-              cursor={{ fill: 'var(--color-surface-subtle)' }}
-              content={({ active, payload }) => (
-                <RevenueTooltip active={active} day={payload?.[0]?.payload as DailyRevenueDto | undefined} format={(d) => long.format(toDate(d))} />
-              )}
-            />
-            <Bar dataKey="revenue" fill="var(--color-primary)" radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-      <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-text-muted hover:text-primary w-fit">{t('dashboard.showTable')}</summary>
-        <div className="max-h-64 overflow-y-auto mt-2">
-          <table className="w-full">
-            <thead>
-              <tr className="text-left text-text-muted border-b border-surface-border">
-                <th className="font-medium py-1.5">{t('orders.date')}</th>
-                <th className="font-medium py-1.5 text-right">{t('dashboard.ordersColumn')}</th>
-                <th className="font-medium py-1.5 text-right">{t('dashboard.revenue')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {days.map((d) => (
-                <tr key={d.date} className="border-b border-surface-border last:border-0">
-                  <td className="py-1.5">{long.format(toDate(d.date))}</td>
-                  <td className="py-1.5 text-right">{d.orders}</td>
-                  <td className="py-1.5 text-right">{formatRSD(d.revenue)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </>
-  );
-}
-
-function RevenueTooltip({ active, day, format }: { active?: boolean; day?: DailyRevenueDto; format: (date: string) => string }) {
-  const { t } = useTranslation('admin');
-  if (!active || !day) return null;
-  return (
-    <div className="rounded-lg border border-surface-border bg-surface-card px-3 py-2 shadow-md text-sm">
-      <p className="text-text-muted mb-1">{format(day.date)}</p>
-      <p className="font-semibold text-text-primary">{formatRSD(day.revenue)}</p>
-      <p className="text-text-secondary">{t('dashboard.ordersCount', { count: day.orders })}</p>
     </div>
   );
 }

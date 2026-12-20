@@ -50,3 +50,6 @@ export function calculatePaybackMonths(investment: number, annualSavings: number
   const monthlySavings = annualSavings / 12;
   return Number((investment / monthlySavings).toFixed(1));
 }
+
+/** yyyy-MM-dd as a local date at noon, so formatting never shifts it to another day. */
+export const parseDay = (iso: string) => new Date(`${iso}T12:00:00`);

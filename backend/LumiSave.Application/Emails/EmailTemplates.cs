@@ -94,7 +94,7 @@ public static class EmailTemplates
             $"LumiSave order {number}: {headline.ToLowerInvariant()}", html, text);
     }
 
-    /// <summary>Sent after the admin refunds an order, fully or in part (FR-17, TB-8).</summary>
+    /// <summary>Sent after the admin refunds an order, fully or in part (FR-16, TB-8).</summary>
     public static EmailMessage RefundIssued(Order order, decimal amount, bool full, string toEmail, string orderUrl)
     {
         var number = OrderMappings.Number(order.Id);

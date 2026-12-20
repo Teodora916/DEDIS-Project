@@ -3,7 +3,7 @@ using LumiSave.Domain.Entities;
 
 namespace LumiSave.Tests.Security;
 
-/// <summary>An access token is accepted only while the user is active and their security stamp is unchanged (FR-16).</summary>
+/// <summary>An access token is accepted only while the user is active and their security stamp is unchanged (FR-15).</summary>
 public class SessionClaimsTests
 {
     private static ApplicationUser User(bool active = true) => new() { IsActive = active, SecurityStamp = "stamp-1" };

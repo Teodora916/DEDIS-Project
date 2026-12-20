@@ -3,7 +3,7 @@ using LumiSave.Domain.Enums;
 
 namespace LumiSave.Domain.Interfaces;
 
-/// <summary>Filters of the admin payments list (FR-17). Dates are UTC bounds of the payment time, To exclusive.</summary>
+/// <summary>Filters of the admin payments list (FR-16). Dates are UTC bounds of the payment time, To exclusive.</summary>
 public sealed record PaymentQuery(
     int Page = 1,
     int PageSize = 20,

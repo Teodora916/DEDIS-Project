@@ -9,7 +9,7 @@ using LumiSave.Domain.Interfaces;
 namespace LumiSave.Application.Services;
 
 /// <summary>
-/// Product management for the admin (FR-14). Products are never deleted, because orders keep pointing at them:
+/// Product management for the admin (FR-13). Products are never deleted, because orders keep pointing at them:
 /// a product taken out of the range is hidden from the shop (IsActive = false) and can be shown again.
 /// </summary>
 public interface IAdminProductService

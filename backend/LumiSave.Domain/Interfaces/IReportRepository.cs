@@ -12,6 +12,12 @@ public interface IReportRepository
     /// </summary>
     Task<IReadOnlyList<RevenuePoint>> GetRevenuePointsAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default);
 
+    /// <summary>
+    /// Lines of orders that are still paid (not refunded) created in [fromUtc, toUtc), one per product and order,
+    /// with the name and category the product has now (hidden products and categories included).
+    /// </summary>
+    Task<IReadOnlyList<SoldItem>> GetSoldItemsAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default);
+
     Task<Dictionary<OrderStatus, int>> CountOrdersByStatusAsync(CancellationToken ct = default);
 
     Task<int> CountCustomersAsync(CancellationToken ct = default);
@@ -23,4 +29,7 @@ public interface IReportRepository
     Task<IReadOnlyList<Order>> GetRecentOrdersAsync(int take, CancellationToken ct = default);
 }
 
-public record RevenuePoint(Guid OrderId, DateTime CreatedAtUtc, decimal Revenue);
+/// <param name="Revenue">Order total minus what was refunded.</param>
+public record RevenuePoint(Guid OrderId, DateTime CreatedAtUtc, decimal Revenue, decimal Refunded = 0m);
+
+public record SoldItem(Guid ProductId, string ProductName, string Sku, string CategoryName, int Quantity, decimal Revenue);

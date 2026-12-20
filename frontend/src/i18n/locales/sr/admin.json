@@ -13,7 +13,8 @@
     "categories": "Kategorije",
     "orders": "Porudžbine",
     "users": "Korisnici",
-    "payments": "Plaćanja"
+    "payments": "Plaćanja",
+    "reports": "Izveštaji"
   },
   "dashboard": {
     "title": "Pregled",
@@ -377,5 +378,44 @@
       "net": "Neto"
     },
     "receipt": "Priznanica"
+  },
+  "reports": {
+    "title": "Izveštaji o prodaji",
+    "subtitle": "Prihod, najprodavaniji proizvodi i kategorije za izabrani period. Dani se računaju po beogradskom vremenu.",
+    "presets": {
+      "7d": "7 dana",
+      "30d": "30 dana",
+      "90d": "90 dana",
+      "12m": "12 meseci"
+    },
+    "period": "Period",
+    "groupBy": "Grupisanje",
+    "groupings": {
+      "day": "Po danu",
+      "week": "Po nedelji",
+      "month": "Po mesecu"
+    },
+    "revenue": "Prihod",
+    "revenueNote": "Sa PDV-om, bez vraćenog novca",
+    "orders": "Plaćene porudžbine",
+    "refundedNote": "Vraćeno {{amount}}",
+    "averageOrder": "Prosečna porudžbina",
+    "unitsSold": "Prodato komada",
+    "unitsNote": "U porudžbinama koje nisu u potpunosti vraćene",
+    "revenueByPeriod": {
+      "day": "Prihod po danu",
+      "week": "Prihod po nedelji",
+      "month": "Prihod po mesecu"
+    },
+    "revenueByPeriodNote": "{{from}} – {{to}}, u RSD, po datumu porudžbine.",
+    "topProducts": "Najprodavaniji proizvodi",
+    "topProductsNote": "Po prihodu, sa PDV-om. Delimičan povraćaj se ne raspoređuje po proizvodima.",
+    "categories": "Prodaja po kategorijama",
+    "categoriesNote": "Udeo u prihodu od proizvoda.",
+    "product": "Proizvod",
+    "units": "Komada",
+    "share": "Udeo",
+    "empty": "Nema prodaje u ovom periodu.",
+    "weeksStartMonday": "Nedelja počinje ponedeljkom."
   }
 }

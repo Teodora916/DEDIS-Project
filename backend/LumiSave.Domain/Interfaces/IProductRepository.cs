@@ -29,7 +29,7 @@ public sealed record ProductQuery(
     bool InStockOnly = false,
     string Sort = ProductSort.Featured);
 
-/// <summary>Filters of the admin product list (FR-14). Inactive products are included unless IsActive says otherwise.</summary>
+/// <summary>Filters of the admin product list (FR-13). Inactive products are included unless IsActive says otherwise.</summary>
 public sealed record AdminProductQuery(
     int Page = 1,
     int PageSize = 20,

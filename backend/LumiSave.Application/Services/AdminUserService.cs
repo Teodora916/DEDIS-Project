@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Identity;
 namespace LumiSave.Application.Services;
 
 /// <summary>
-/// User administration (FR-16): list, activate/deactivate, change role. Both changes renew the security stamp, which
+/// User administration (FR-15): list, activate/deactivate, change role. Both changes renew the security stamp, which
 /// ends the user's current sessions (see SessionClaims). An admin cannot lock themselves out, and the last active
 /// admin cannot be deactivated or demoted.
 /// </summary>

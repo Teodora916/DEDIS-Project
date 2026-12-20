@@ -2,7 +2,7 @@ using LumiSave.Domain.Entities;
 
 namespace LumiSave.Domain.Interfaces;
 
-/// <summary>Filters of the admin user list (FR-16).</summary>
+/// <summary>Filters of the admin user list (FR-15).</summary>
 public sealed record AdminUserQuery(
     int Page = 1,
     int PageSize = 20,

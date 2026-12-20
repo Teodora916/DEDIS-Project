@@ -32,7 +32,7 @@ const categorySchema = z.object({
 });
 type CategoryFormValues = z.infer<typeof categorySchema>;
 
-/** Categories of the shop (FR-14). Only an empty category can be deleted. */
+/** Categories of the shop (FR-13). Only an empty category can be deleted. */
 export function AdminCategoriesPage() {
   const { t } = useTranslation('admin');
   const queryClient = useQueryClient();

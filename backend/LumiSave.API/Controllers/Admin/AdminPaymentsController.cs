@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LumiSave.API.Controllers.Admin;
 
-/// <summary>Stripe payments recorded by the webhook, with refunds (FR-17). Refunding is done per order.</summary>
+/// <summary>Stripe payments recorded by the webhook, with refunds (FR-16). Refunding is done per order.</summary>
 [ApiController]
 [Route("api/admin/payments")]
 [Authorize(Policy = "AdminOnly")]

@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Identity;
 namespace LumiSave.Application.Services;
 
 /// <summary>
-/// Orders for the admin (FR-15): all customers' orders and the fulfilment steps. Payment states are not set here:
+/// Orders for the admin (FR-14): all customers' orders and the fulfilment steps. Payment states are not set here:
 /// Paid comes only from the verified Stripe webhook and Refunded only from a refund (NFR-04).
 /// </summary>
 public interface IAdminOrderService

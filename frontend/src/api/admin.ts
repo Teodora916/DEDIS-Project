@@ -40,7 +40,7 @@ export interface AdminDashboardDto {
   lowStock: LowStockProductDto[];
 }
 
-// ----- Catalogue (FR-14) -----
+// ----- Catalogue (FR-13) -----
 
 /** Values the calculators match on; mirror CatalogueValues on the server. */
 export const BULB_TYPES = ['Incandescent', 'CFL', 'Halogen', 'T8Fluorescent', 'MR16', 'PAR'] as const;
@@ -141,7 +141,7 @@ export interface SaveCategoryDto {
   sortOrder: number;
 }
 
-// ----- Orders (FR-15) -----
+// ----- Orders (FR-14) -----
 
 export interface AdminOrderQuery {
   page?: number;
@@ -171,7 +171,7 @@ export interface AdminOrderDetailDto extends OrderDetailDto {
   nextStatuses: OrderStatus[];
 }
 
-// ----- Payments and refunds (FR-17) -----
+// ----- Payments and refunds (FR-16) -----
 
 export const PAYMENT_STATES = ['Paid', 'PartiallyRefunded', 'Refunded'] as const;
 export type PaymentState = (typeof PAYMENT_STATES)[number];
@@ -221,7 +221,60 @@ export interface RefundOrderInput {
   restock: boolean;
 }
 
-// ----- Users (FR-16) -----
+// ----- Sales reports (FR-17) -----
+
+export const SALES_GROUPINGS = ['day', 'week', 'month'] as const;
+export type SalesGrouping = (typeof SALES_GROUPINGS)[number];
+
+export interface SalesReportQuery {
+  /** yyyy-MM-dd, Belgrade time; default 30 days up to today */
+  from?: string;
+  to?: string;
+  /** Default chosen by the server from the length of the range */
+  groupBy?: SalesGrouping;
+}
+
+export interface SalesPeriodDto {
+  /** yyyy-MM-dd, clipped to the report range */
+  start: string;
+  end: string;
+  revenue: number;
+  orders: number;
+}
+
+export interface TopProductDto {
+  productId: string;
+  name: string;
+  sku: string;
+  unitsSold: number;
+  revenue: number;
+}
+
+export interface CategorySalesDto {
+  name: string;
+  unitsSold: number;
+  revenue: number;
+  /** Percent of product revenue */
+  share: number;
+}
+
+/** Money includes VAT; revenue is what was paid minus refunds. */
+export interface SalesReportDto {
+  from: string;
+  to: string;
+  groupBy: SalesGrouping;
+  revenue: number;
+  grossRevenue: number;
+  refunded: number;
+  orders: number;
+  averageOrderValue: number;
+  unitsSold: number;
+  periods: SalesPeriodDto[];
+  topProducts: TopProductDto[];
+  categories: CategorySalesDto[];
+}
+
+// ----- Users (FR-15) -----
 
 export const USER_ROLES = ['ADMIN', 'CUSTOMER'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
@@ -280,6 +333,8 @@ export const adminApi = {
 
   refundOrder: (id: string, input: RefundOrderInput) => apiClient.post<AdminOrderDetailDto>(`/api/admin/orders/${id}/refund`, input),
   payments: (query: AdminPaymentQuery) => apiClient.get<AdminPaymentsDto>(`/api/admin/payments${toQuery(query)}`),
+
+  salesReport: (query: SalesReportQuery) => apiClient.get<SalesReportDto>(`/api/admin/reports/sales${toQuery(query)}`),
 
   users: (query: AdminUserQuery) => apiClient.get<PagedResult<AdminUserDto>>(`/api/admin/users${toQuery(query)}`),
   setUserActive: (id: string, isActive: boolean) => apiClient.patch<AdminUserDto>(`/api/admin/users/${id}/active`, { isActive }),

@@ -7,7 +7,7 @@ using LumiSave.Domain.Interfaces;
 
 namespace LumiSave.Application.Services;
 
-/// <summary>Category management for the admin (FR-14). Only an empty category can be deleted.</summary>
+/// <summary>Category management for the admin (FR-13). Only an empty category can be deleted.</summary>
 public interface IAdminCategoryService
 {
     Task<IReadOnlyList<AdminCategoryDto>> GetAllAsync(CancellationToken ct = default);

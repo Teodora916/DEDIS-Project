@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LumiSave.API.Controllers.Admin;
 
-/// <summary>Shop categories (FR-14).</summary>
+/// <summary>Shop categories (FR-13).</summary>
 [ApiController]
 [Route("api/admin/categories")]
 [Authorize(Policy = "AdminOnly")]
