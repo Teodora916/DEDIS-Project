@@ -14,4 +14,16 @@ public class SystemSettingRepository : GenericRepository<SystemSetting>, ISystem
 
     public async Task<IReadOnlyList<SystemSetting>> GetAllOrderedAsync(CancellationToken ct = default)
         => await _dbSet.AsNoTracking().OrderBy(s => s.Key).ToListAsync(ct);
+
+    public async Task SaveValuesAsync(IReadOnlyDictionary<string, string> values, DateTime updatedAt, CancellationToken ct = default)
+    {
+        var keys = values.Keys.ToList();
+        var settings = await _dbSet.Where(s => keys.Contains(s.Key)).ToListAsync(ct);
+        foreach (var setting in settings)
+        {
+            setting.Value = values[setting.Key];
+            setting.UpdatedAt = updatedAt;
+        }
+        await _context.SaveChangesAsync(ct);
+    }
 }

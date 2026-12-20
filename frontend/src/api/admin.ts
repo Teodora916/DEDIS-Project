@@ -274,6 +274,18 @@ export interface SalesReportDto {
   categories: CategorySalesDto[];
 }
 
+// ----- Settings (FR-18) -----
+
+export interface SystemSettingDto {
+  id: string;
+  key: string;
+  /** Invariant decimal string, e.g. "8.4119" */
+  value: string;
+  type: string;
+  description: string | null;
+  updatedAt: string | null;
+}
+
 // ----- Users (FR-15) -----
 
 export const USER_ROLES = ['ADMIN', 'CUSTOMER'] as const;
@@ -335,6 +347,9 @@ export const adminApi = {
   payments: (query: AdminPaymentQuery) => apiClient.get<AdminPaymentsDto>(`/api/admin/payments${toQuery(query)}`),
 
   salesReport: (query: SalesReportQuery) => apiClient.get<SalesReportDto>(`/api/admin/reports/sales${toQuery(query)}`),
+
+  settings: () => apiClient.get<SystemSettingDto[]>('/api/admin/settings'),
+  updateSettings: (values: Record<string, string>) => apiClient.put<SystemSettingDto[]>('/api/admin/settings', { values }),
 
   users: (query: AdminUserQuery) => apiClient.get<PagedResult<AdminUserDto>>(`/api/admin/users${toQuery(query)}`),
   setUserActive: (id: string, isActive: boolean) => apiClient.patch<AdminUserDto>(`/api/admin/users/${id}/active`, { isActive }),

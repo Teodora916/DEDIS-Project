@@ -10,7 +10,8 @@ public class SystemSettingDto
     public DateTime? UpdatedAt { get; set; }
 }
 
-public class UpdateSystemSettingDto
+/// <summary>Body of PUT /api/admin/settings: new values by key. Keys that are left out keep their value.</summary>
+public class UpdateSystemSettingsDto
 {
-    public string Value { get; set; } = string.Empty;
+    public Dictionary<string, string> Values { get; set; } = [];
 }

@@ -14,7 +14,8 @@
     "orders": "Porudžbine",
     "users": "Korisnici",
     "payments": "Plaćanja",
-    "reports": "Izveštaji"
+    "reports": "Izveštaji",
+    "settings": "Podešavanja"
   },
   "dashboard": {
     "title": "Pregled",
@@ -417,5 +418,69 @@
     "share": "Udeo",
     "empty": "Nema prodaje u ovom periodu.",
     "weeksStartMonday": "Nedelja počinje ponedeljkom."
+  },
+  "settings": {
+    "title": "Podešavanja",
+    "subtitle": "Parametri kalkulatora i prodavnice.",
+    "applies": "Izmene odmah važe za nove proračune i korpe. Sačuvani proračuni i poslate porudžbine zadržavaju svoje iznose.",
+    "lastChange": "Poslednja izmena: {{date}}.",
+    "tariff": {
+      "title": "EPS blok tarifa",
+      "note": "Cene za domaćinstva po kWh bez PDV-a, kako ih objavljuje EPS. Zona zavisi od mesečne potrošnje.",
+      "limits": "Granice zona",
+      "greenLimit": "Zelena zona do",
+      "blueLimit": "Plava zona do",
+      "rates": "Cene po kWh",
+      "zone": "Zona",
+      "rateHigh": "Dnevna (viša)",
+      "rateLow": "Noćna (niža)",
+      "rateSingle": "Jednotarifna",
+      "zones": {
+        "green": "Zelena",
+        "blue": "Plava",
+        "red": "Crvena"
+      },
+      "fixed": "Fiksni mesečni troškovi",
+      "fixedPerKw": "Odobrena snaga, po kW",
+      "meteringFee": "Merno mesto"
+    },
+    "co2": {
+      "title": "Emisija CO₂",
+      "note": "Faktor emisije elektroenergetske mreže Srbije, koristi se za uštedu CO₂ u oba kalkulatora.",
+      "factor": "Faktor emisije"
+    },
+    "shop": {
+      "title": "Prodavnica",
+      "note": "Cene su sa PDV-om. Dostava se naplaćuje dok međuzbir ne dostigne iznos za besplatnu dostavu.",
+      "shipping": "Cena dostave",
+      "freeFrom": "Besplatna dostava od",
+      "vat": "Stopa PDV-a"
+    },
+    "units": {
+      "kwhMonth": "kWh/mesečno",
+      "rsdKwh": "RSD/kWh",
+      "rsdKwMonth": "RSD/kW",
+      "rsdMonth": "RSD/mesečno",
+      "kgKwh": "kg/kWh"
+    },
+    "unsaved_one": "{{count}} nesačuvana izmena",
+    "unsaved_few": "{{count}} nesačuvane izmene",
+    "unsaved_other": "{{count}} nesačuvanih izmena",
+    "noChanges": "Nema nesačuvanih izmena",
+    "reset": "Poništi izmene",
+    "save": "Sačuvaj izmene",
+    "saved_one": "Sačuvano je {{count}} podešavanje.",
+    "saved_few": "Sačuvana su {{count}} podešavanja.",
+    "saved_other": "Sačuvano je {{count}} podešavanja.",
+    "errors": {
+      "number": "Unesite broj, npr. 8,41.",
+      "negative": "Ne sme biti negativno.",
+      "positive": "Mora biti veće od 0.",
+      "blueLimit": "Mora biti veće od granice zelene zone.",
+      "nightAboveDay": "Ne sme biti veća od dnevne cene.",
+      "zoneOrder": "Ne sme biti manja od cene prethodne zone.",
+      "co2": "Između 0 i 2 kg/kWh.",
+      "vat": "Unesite procenat manji od 100."
+    }
   }
 }

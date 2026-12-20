@@ -14,7 +14,8 @@
     "orders": "Orders",
     "users": "Users",
     "payments": "Payments",
-    "reports": "Reports"
+    "reports": "Reports",
+    "settings": "Settings"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -417,5 +418,69 @@
     "share": "Share",
     "empty": "No sales in this period.",
     "weeksStartMonday": "Weeks start on Monday."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Parameters of the calculators and the shop.",
+    "applies": "Changes apply at once to new calculations and carts. Saved calculations and placed orders keep their numbers.",
+    "lastChange": "Last change: {{date}}.",
+    "tariff": {
+      "title": "EPS block tariff",
+      "note": "Household prices per kWh without VAT, as published by EPS. The zone depends on the month's consumption.",
+      "limits": "Zone limits",
+      "greenLimit": "Green zone up to",
+      "blueLimit": "Blue zone up to",
+      "rates": "Prices per kWh",
+      "zone": "Zone",
+      "rateHigh": "Day (higher)",
+      "rateLow": "Night (lower)",
+      "rateSingle": "Single rate",
+      "zones": {
+        "green": "Green",
+        "blue": "Blue",
+        "red": "Red"
+      },
+      "fixed": "Fixed monthly charges",
+      "fixedPerKw": "Approved power, per kW",
+      "meteringFee": "Metering point"
+    },
+    "co2": {
+      "title": "CO₂ emissions",
+      "note": "Grid emission factor of Serbia, used for the CO₂ savings in both calculators.",
+      "factor": "Emission factor"
+    },
+    "shop": {
+      "title": "Shop",
+      "note": "Prices include VAT. Delivery is charged until the subtotal reaches the free-delivery amount.",
+      "shipping": "Delivery cost",
+      "freeFrom": "Free delivery from",
+      "vat": "VAT rate"
+    },
+    "units": {
+      "kwhMonth": "kWh/month",
+      "rsdKwh": "RSD/kWh",
+      "rsdKwMonth": "RSD/kW",
+      "rsdMonth": "RSD/month",
+      "kgKwh": "kg/kWh"
+    },
+    "unsaved_one": "{{count}} unsaved change",
+    "unsaved_few": "{{count}} unsaved changes",
+    "unsaved_other": "{{count}} unsaved changes",
+    "noChanges": "No unsaved changes",
+    "reset": "Undo changes",
+    "save": "Save changes",
+    "saved_one": "{{count}} setting saved.",
+    "saved_few": "{{count}} settings saved.",
+    "saved_other": "{{count}} settings saved.",
+    "errors": {
+      "number": "Enter a number, e.g. 8.41.",
+      "negative": "Must not be negative.",
+      "positive": "Must be above 0.",
+      "blueLimit": "Must be above the green zone limit.",
+      "nightAboveDay": "Must not be above the day rate.",
+      "zoneOrder": "Must not be below the previous zone.",
+      "co2": "Between 0 and 2 kg/kWh.",
+      "vat": "Enter a percent below 100."
+    }
   }
 }

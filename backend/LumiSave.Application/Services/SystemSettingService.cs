@@ -11,7 +11,11 @@ namespace LumiSave.Application.Services;
 public interface ISystemSettingService
 {
     Task<IReadOnlyList<SystemSettingDto>> GetAllAsync(CancellationToken ct = default);
-    Task<SystemSettingDto> UpdateAsync(Guid id, string value, CancellationToken ct = default);
+    /// <summary>
+    /// Saves new values of existing settings together, after checking the whole set (FR-18). Unknown keys,
+    /// values that are not numbers and broken rules give 422 and nothing is saved.
+    /// </summary>
+    Task<IReadOnlyList<SystemSettingDto>> UpdateManyAsync(IReadOnlyDictionary<string, string> values, CancellationToken ct = default);
     Task<decimal> GetDecimalAsync(string key, decimal defaultValue, CancellationToken ct = default);
 
     /// <summary>The EPS price list currently stored in the settings (falls back to the defaults per value).</summary>
@@ -36,26 +40,42 @@ public class SystemSettingService : ISystemSettingService
     public async Task<IReadOnlyList<SystemSettingDto>> GetAllAsync(CancellationToken ct = default)
         => (await _repo.GetAllOrderedAsync(ct)).Select(s => s.ToDto()).ToList();
 
-    public async Task<SystemSettingDto> UpdateAsync(Guid id, string value, CancellationToken ct = default)
+    public async Task<IReadOnlyList<SystemSettingDto>> UpdateManyAsync(
+        IReadOnlyDictionary<string, string> values, CancellationToken ct = default)
     {
-        var setting = await _repo.GetByIdAsync(id, ct)
-            ?? throw new NotFoundException("Setting", id);
+        var settings = (await _repo.GetAllOrderedAsync(ct)).ToDictionary(s => s.Key);
+        var errors = new List<string>();
+        var changed = new Dictionary<string, string>();
 
-        value = value.Trim();
-        if (setting.Type is "decimal" or "int")
+        foreach (var (key, raw) in values)
         {
-            // Settings are always stored with an invariant decimal point, so "8,41" and "8.41" both work
-            if (!TryParseDecimal(value, out var number) || number < 0)
-                throw new ValidationException([$"'{setting.Key}' must be a non-negative number."]);
-            if (setting.Type == "int" && number != decimal.Truncate(number))
-                throw new ValidationException([$"'{setting.Key}' must be a whole number."]);
-            value = number.ToString(CultureInfo.InvariantCulture);
+            if (!settings.TryGetValue(key, out var setting))
+            {
+                errors.Add($"Unknown setting '{key}'.");
+                continue;
+            }
+            // Stored with an invariant decimal point, so "8,41" and "8.41" both work
+            if (!TryParseDecimal(raw?.Trim() ?? string.Empty, out var number))
+            {
+                errors.Add($"'{key}' must be a number.");
+                continue;
+            }
+            var value = number.ToString(CultureInfo.InvariantCulture);
+            if (value != setting.Value) changed[key] = value;
         }
+        if (errors.Count > 0) throw new ValidationException(errors);
 
-        setting.Value = value;
-        setting.UpdatedAt = DateTime.UtcNow;
-        await _repo.UpdateAsync(setting, ct);
-        return setting.ToDto();
+        // Check the values as they will be after the save, the unchanged ones included
+        var merged = settings.Values.ToDictionary(
+            s => s.Key,
+            s => changed.TryGetValue(s.Key, out var v) ? decimal.Parse(v, CultureInfo.InvariantCulture)
+                : TryParseDecimal(s.Value, out var d) ? d : 0m);
+        errors = SettingRules.Validate(merged);
+        if (errors.Count > 0) throw new ValidationException(errors);
+
+        if (changed.Count > 0)
+            await _repo.SaveValuesAsync(changed, DateTime.UtcNow, ct);
+        return await GetAllAsync(ct);
     }
 
     public async Task<ShopPricing> GetShopPricingAsync(CancellationToken ct = default)
