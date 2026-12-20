@@ -117,17 +117,21 @@ confirmation email (content and HTML encoding).
 
 ## Database
 
-On first start the API creates the schema from the EF Core model and seeds roles,
-the admin account, categories, products and settings.
-To switch to versioned migrations (requires the .NET 10 SDK):
+The schema is versioned with EF Core migrations (`backend/LumiSave.Infrastructure/Migrations`). On start the API
+applies the ones that are missing, then seeds roles, the admin account, categories, products and settings
+(missing settings are added, so a new parameter reaches an existing database).
+
+After a change to an entity, add a migration (requires the .NET 10 SDK and `dotnet tool install --global dotnet-ef`):
 
 ```bash
-dotnet tool install --global dotnet-ef
 cd backend
-dotnet ef migrations add InitialCreate --project LumiSave.Infrastructure --startup-project LumiSave.API
-docker compose down -v   # drop the database created without migrations
-docker compose up
+Jwt__Key=design-time-only-key-0123456789abcdef \
+ConnectionStrings__Default="Host=localhost;Port=5434;Database=lumisave_dev;Username=lumisave;Password=lumisave123" \
+dotnet ef migrations add <Name> --project LumiSave.Infrastructure --startup-project LumiSave.API
 ```
+
+A database created before the migrations existed (by `EnsureCreated`) cannot be migrated: the API logs
+"The database was created without migrations". Recreate it with `docker compose down -v && docker compose up`.
 
 Running the API outside Docker needs a JWT key:
 `dotnet user-secrets set "Jwt:Key" "<at least 32 characters>" --project backend/LumiSave.API`

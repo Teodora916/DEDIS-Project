@@ -15,6 +15,8 @@ using LumiSave.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
@@ -226,7 +228,16 @@ static async Task InitialiseDatabaseAsync(WebApplication app)
     {
         var context = services.GetRequiredService<AppDbContext>();
         if (context.Database.GetMigrations().Any())
+        {
+            // A database made by EnsureCreated has the tables but no migration history, so migrating it would fail
+            // half-way on "relation already exists". Say what to do instead.
+            if (!(await context.Database.GetAppliedMigrationsAsync()).Any()
+                && await context.GetService<IRelationalDatabaseCreator>().HasTablesAsync())
+                throw new InvalidOperationException(
+                    "The database was created without migrations. Recreate it (docker compose down -v) so the " +
+                    "migrations can build it.");
             await context.Database.MigrateAsync();
+        }
         else
             await context.Database.EnsureCreatedAsync();
 
