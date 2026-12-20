@@ -33,6 +33,10 @@ seeded by `DataSeeder` (EPS price list in force when the project was written):
 | `Eps.MeteringPointFeeRsd` | 160.67 RSD |
 | `Co2FactorKgPerKwh` | 0.417 kg CO₂ per kWh |
 
+The admin edits these on `/admin/settings`. A new set is saved only if it keeps the tariff usable: the blue zone
+limit is above the green one, every rate is above 0, a zone's night rate is not above its day rate, no zone is
+cheaper than the previous one, and the CO₂ factor is between 0 and 2 kg/kWh (`SettingRules`, unit tested).
+
 `GET /api/calculator/tariff` returns the price list in force; the client shows it next to the form.
 
 ## LED calculator (`LedSavingsCalculator`, FR-01)

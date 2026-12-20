@@ -105,6 +105,41 @@ Only Stripe **test** keys are accepted (`sk_test_…`); no real money is involve
 3. `docker compose up -d api` to reload the variables, then pay with card `4242 4242 4242 4242`, any future
    expiry date and any CVC. The confirmation email appears in Mailpit (http://localhost:8025).
 
+## Administration (sprint 4)
+
+Every endpoint below requires a JWT with the `ADMIN` role (`AdminOnly` policy, NFR-02): anonymous calls get 401,
+customers 403. The admin panel is at `/admin` and is shown only to admins.
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /api/admin/dashboard` | Last 30 days: revenue, paid orders, average order, orders to ship, daily revenue, newest orders, low stock |
+| `GET/POST /api/admin/products`, `GET/PUT /api/admin/products/{id}` | Products with hidden ones, create and edit (FR-13) |
+| `PATCH /api/admin/products/{id}/active`, `PATCH …/{id}/stock` | Hide or show a product (never deleted), add to or take from stock |
+| `GET/POST /api/admin/categories`, `PUT/DELETE /api/admin/categories/{id}` | Categories with product counts; only an empty one can be deleted |
+| `GET /api/admin/orders`, `GET /api/admin/orders/{id}` | All orders with search, status and date filters, one order with customer and payment (FR-14) |
+| `PATCH /api/admin/orders/{id}/status` | Next fulfilment step (Processing, Shipped, Delivered, Completed); the customer gets an email |
+| `GET /api/admin/users`, `PATCH /api/admin/users/{id}/active`, `PATCH …/{id}/role` | Accounts, activate/deactivate, Customer/Admin role (FR-15) |
+| `POST /api/admin/orders/{id}/refund` | Full or partial refund through Stripe, optional restock, email to the customer (FR-16) |
+| `GET /api/admin/payments` | Payments with state, search and date filters and gross/refunded/net totals |
+| `GET /api/admin/reports/sales` | Revenue per day/week/month, best-selling products, sales by category (FR-17) |
+| `GET/PUT /api/admin/settings` | EPS tariff, CO₂ factor, delivery and VAT, saved together after a rules check (FR-18) |
+
+Rules worth knowing:
+
+* `Paid` comes only from the verified Stripe webhook and `Refunded` only from a refund; the admin moves a paid
+  order forward through the fulfilment steps and never back (NFR-04).
+* Deactivating a user or changing their role ends their sessions at once: the access token carries the
+  account's security stamp, which these changes renew, and refresh tokens of inactive users are refused.
+  An admin cannot deactivate or demote themselves, and the last active admin stays.
+* A refund sends Stripe an idempotency key and is recorded with one conditional update, so a double click or a
+  retry refunds once. When nothing is left to refund, the order becomes `Refunded`.
+* Reports and the dashboard count days in Belgrade time and deduct refunds from revenue.
+* Settings apply at once to new calculations and carts; saved calculations keep their stored results.
+
+Client pages: `/admin` (dashboard), `/admin/orders`, `/admin/orders/:id`, `/admin/payments`, `/admin/reports`,
+`/admin/products`, `/admin/products/new`, `/admin/products/:id`, `/admin/categories`, `/admin/users`,
+`/admin/settings`. The refund flow is drawn in [docs/sequence-refund.md](docs/sequence-refund.md).
+
 ## Tests
 
 ```bash
@@ -112,8 +147,9 @@ dotnet test backend/LumiSave.sln
 ```
 
 `LumiSave.Tests` (xUnit) checks the EPS bill against sample bills for all three zones (single and dual tariff),
-both calculators, order totals (VAT included, delivery threshold), the RSD amounts sent to Stripe and the
-confirmation email (content and HTML encoding).
+both calculators, order totals (VAT included, delivery threshold), the RSD amounts sent to Stripe, the emails
+(content and HTML encoding), the order workflow, session invalidation, the product form rules, report periods in
+Belgrade time and the rules for the admin's tariff settings.
 
 ## Database
 
@@ -142,6 +178,7 @@ Running the API outside Docker needs a JWT key:
 * [Calculation rules](docs/calculation-rules.md)
 * [Sequence diagram: registration](docs/sequence-register-login.md)
 * [Sequence diagram: checkout and payment](docs/sequence-checkout-payment.md)
+* [Sequence diagram: refund](docs/sequence-refund.md)
 * [Design patterns](docs/design-patterns.md)
 
 ## Repository layout
