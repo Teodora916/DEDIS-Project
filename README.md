@@ -97,13 +97,19 @@ Client pages: `/shop`, `/shop/:slug` (with reviews), `/cart`, `/wishlist`, `/che
 Only Stripe **test** keys are accepted (`sk_test_…`); no real money is involved.
 
 1. Put `STRIPE_SECRET_KEY` (Stripe dashboard → test mode → API keys) in `.env`.
-2. Forward webhooks to the local API with the [Stripe CLI](https://docs.stripe.com/stripe-cli) and copy the
-   printed `whsec_…` secret to `STRIPE_WEBHOOK_SECRET` in `.env`:
+2. Stripe cannot reach localhost, so the `stripe-cli` Compose service forwards the webhooks to the API
+   (`docker compose up` starts it). Copy the `whsec_…` secret it prints to `STRIPE_WEBHOOK_SECRET` in `.env`;
+   the secret depends only on the Stripe account, so this is needed once:
    ```bash
-   stripe listen --forward-to localhost:5000/api/webhooks/stripe
+   docker compose logs stripe-cli | grep whsec_
    ```
+   Without Docker, run the [Stripe CLI](https://docs.stripe.com/stripe-cli) on the host instead:
+   `stripe listen --forward-to localhost:5000/api/webhooks/stripe`.
 3. `docker compose up -d api` to reload the variables, then pay with card `4242 4242 4242 4242`, any future
    expiry date and any CVC. The confirmation email appears in Mailpit (http://localhost:8025).
+4. If an order stays `Pending` after a successful payment, the webhook was missed (for example the forwarder was
+   down). Send it again: `docker compose exec stripe-cli stripe events resend <evt_id>` (the id is in the
+   dashboard under Developers → Events).
 
 ## Administration (sprint 4)
 

@@ -68,6 +68,27 @@ services:
       - "8025:8025"
       - "1025:1025"
 
+  # Stripe cannot reach localhost, so the Stripe CLI forwards test-mode webhooks to the API.
+  # It signs them with the same whsec_… secret as `stripe listen` on the host (it depends only
+  # on the account), so STRIPE_WEBHOOK_SECRET in .env stays valid. Without a key it just exits.
+  stripe-cli:
+    image: stripe/stripe-cli:v1.57.0
+    restart: on-failure
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        if [ -z "$$STRIPE_API_KEY" ]; then
+          echo "STRIPE_SECRET_KEY is not set in .env: Stripe webhooks are not forwarded"
+          exit 0
+        fi
+        exec stripe listen --forward-to http://api:5000/api/webhooks/stripe \
+          --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed
+    environment:
+      - STRIPE_API_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_DEVICE_NAME=lumisave-docker
+    depends_on:
+      - api
+
   frontend:
     build:
       context: ./frontend
