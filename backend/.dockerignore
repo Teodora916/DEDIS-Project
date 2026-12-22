@@ -1,5 +1,7 @@
-bin/
-obj/
+**/bin/
+**/obj/
+LumiSave.Tests/
+Dockerfile*
 .vs/
 .vscode/
 *.user
@@ -10,3 +12,4 @@ obj/
 .git
 .gitignore
 README.md
+**/appsettings.Development.json
