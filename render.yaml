@@ -1,0 +1,45 @@
+# Render Blueprint for the API (New → Blueprint → this repository). The client is on Vercel, the database on Neon.
+# Secrets are marked sync: false: Render asks for them when the Blueprint is created and they never live in git.
+# The full list of variables and the order of the steps are in docs/deployment.md.
+services:
+  - type: web
+    name: lumisave-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Jwt__Key
+        generateValue: true
+      # Neon, direct (not pooled) endpoint in .NET format: Host=...;Database=...;Username=...;Password=...;SSL Mode=Require;Timeout=30
+      - key: ConnectionStrings__Default
+        sync: false
+      - key: Seed__AdminPassword
+        sync: false
+      # Stripe test mode only (sk_test_...); the webhook secret comes from the dashboard endpoint
+      - key: Stripe__SecretKey
+        sync: false
+      - key: Stripe__WebhookSecret
+        sync: false
+      # Vercel URL of the client: Stripe returns there after paying, and CORS allows only this origin
+      - key: Frontend__BaseUrl
+        sync: false
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      # Brevo SMTP relay; port 2525 because Render's free plan blocks 25, 465 and 587
+      - key: Email__Host
+        value: smtp-relay.brevo.com
+      - key: Email__Port
+        value: "2525"
+      - key: Email__Username
+        sync: false
+      - key: Email__Password
+        sync: false
+      - key: Email__FromAddress
+        sync: false

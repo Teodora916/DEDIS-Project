@@ -44,7 +44,8 @@ Without Docker: start PostgreSQL, then `dotnet run --project backend/LumiSave.AP
 
 Passwords are hashed in `AuthService` with ASP.NET Core Identity's hasher: PBKDF2-HMAC-SHA512, 220,000 iterations (OWASP),
 random 128-bit salt per user, stored together in `AspNetUsers.PasswordHash`.
-Development admin account (seeded): `admin@lumisave.rs` / `Admin123!`.
+Development admin account (seeded): `admin@lumisave.rs` / `Admin123!` (`ADMIN_PASSWORD` in `.env` changes it before the
+first start). Outside development the password must come from `Seed__AdminPassword`, or the API refuses to start.
 
 Client pages: `/auth/register`, `/auth/login`, `/account` (protected).
 

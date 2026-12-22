@@ -13,6 +13,7 @@ using LumiSave.Infrastructure.Data;
 using LumiSave.Infrastructure.Repositories;
 using LumiSave.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -55,6 +56,17 @@ var jwtKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
     throw new InvalidOperationException(
         "Jwt:Key must be set to at least 32 characters (environment variable Jwt__Key or dotnet user-secrets).");
+
+// The seeded admin account gets its password from configuration (Seed__AdminPassword); only development has a
+// default, because the repository is public and a known password would open the admin panel of the live site
+var adminPassword = builder.Configuration["Seed:AdminPassword"];
+if (string.IsNullOrWhiteSpace(adminPassword))
+{
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException(
+            "Seed:AdminPassword must be set outside development (environment variable Seed__AdminPassword).");
+    adminPassword = "Admin123!";
+}
 
 builder.Services.AddAuthentication(options =>
     {
@@ -155,7 +167,15 @@ builder.Services.AddScoped<ILedCalculatorService, LedCalculatorService>();
 builder.Services.AddScoped<ISmartHomeCalculatorSessionRepository, SmartHomeCalculatorSessionRepository>();
 builder.Services.AddScoped<ISmartHomeCalculatorService, SmartHomeCalculatorService>();
 
-// ─── 6. CORS for the separately hosted React client ───
+// ─── 6. Reverse proxy (Render ends TLS and forwards plain HTTP) and CORS for the separately hosted React client ───
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // The proxy's address is not fixed on Render, and the container is reachable only through it
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? ["http://localhost:5173"];
 builder.Services.AddCors(o => o.AddPolicy("ReactApp", p => p
@@ -195,8 +215,9 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-await InitialiseDatabaseAsync(app);
+await InitialiseDatabaseAsync(app, adminPassword);
 
+app.UseForwardedHeaders();
 app.UseExceptionMiddleware();
 
 if (app.Environment.IsDevelopment())
@@ -218,7 +239,7 @@ app.Run();
 // Applies EF Core migrations when the project has them; otherwise creates the
 // schema straight from the model (first run before `dotnet ef migrations add`).
 // Then seeds roles, the admin account, categories, products and settings.
-static async Task InitialiseDatabaseAsync(WebApplication app)
+static async Task InitialiseDatabaseAsync(WebApplication app, string adminPassword)
 {
     using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
@@ -244,7 +265,8 @@ static async Task InitialiseDatabaseAsync(WebApplication app)
         await DataSeeder.SeedAsync(
             context,
             services.GetRequiredService<UserManager<ApplicationUser>>(),
-            services.GetRequiredService<RoleManager<IdentityRole<Guid>>>());
+            services.GetRequiredService<RoleManager<IdentityRole<Guid>>>(),
+            adminPassword);
 
         logger.LogInformation("Database ready.");
     }

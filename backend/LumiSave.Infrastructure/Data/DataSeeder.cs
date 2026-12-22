@@ -9,19 +9,20 @@ namespace LumiSave.Infrastructure.Data;
 
 public static class DataSeeder
 {
-    private const string AdminEmail = "admin@lumisave.rs";
-    private const string AdminPassword = "Admin123!";
+    public const string AdminEmail = "admin@lumisave.rs";
 
+    /// <summary>Seeds what is missing. <paramref name="adminPassword"/> is used only when the admin account is created.</summary>
     public static async Task SeedAsync(
         AppDbContext context,
         UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole<Guid>> roleManager)
+        RoleManager<IdentityRole<Guid>> roleManager,
+        string adminPassword)
     {
         // Seed Roles
         await SeedRolesAsync(roleManager);
 
         // Seed Admin
-        await SeedAdminAsync(userManager);
+        await SeedAdminAsync(userManager, adminPassword);
 
         // Seed Categories
         var categories = await SeedCategoriesAsync(context);
@@ -46,7 +47,7 @@ public static class DataSeeder
         }
     }
 
-    private static async Task SeedAdminAsync(UserManager<ApplicationUser> userManager)
+    private static async Task SeedAdminAsync(UserManager<ApplicationUser> userManager, string password)
     {
         if (await userManager.FindByEmailAsync(AdminEmail) != null) return;
 
@@ -60,9 +61,11 @@ public static class DataSeeder
             IsActive = true
         };
 
-        var result = await userManager.CreateAsync(admin, AdminPassword);
-        if (result.Succeeded)
-            await userManager.AddToRoleAsync(admin, "ADMIN");
+        var result = await userManager.CreateAsync(admin, password);
+        if (!result.Succeeded)
+            throw new InvalidOperationException(
+                "The admin account could not be created: " + string.Join(" ", result.Errors.Select(e => e.Description)));
+        await userManager.AddToRoleAsync(admin, "ADMIN");
     }
 
     private static async Task<Dictionary<string, Category>> SeedCategoriesAsync(AppDbContext context)
